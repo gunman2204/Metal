@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  transpilePackages: ["motion", "framer-motion", "motion-dom", "motion-utils"],
 };
 
 export default nextConfig;

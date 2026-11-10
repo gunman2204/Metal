@@ -1,0 +1,214 @@
+/* =========================================================================
+   CENTRALIZED THEME TOKENS & COLOR SCHEME CONFIGURATION
+   -------------------------------------------------------------------------
+   Modify values below in :root to explore different aesthetic directions.
+   All pages and components dynamically consume these variables.
+
+   PRESETS AVAILABLE:
+   1. [ACTIVE] MODERN ARCHITECTURAL SLATE: Pure crisp white, cool slate surfaces,
+      obsidian carbon text, and molten copper accents. (Clean & High-Contrast)
+   2. INDUSTRIAL TITANIUM: Modern neutral concrete/ash, graphite, copper accents.
+   3. OBSIDIAN CARBON: Dark-forward engineering aesthetic.
+   4. CLASSIC WARM IVORY: Warm paper/parchment base (Legacy reference).
+   ========================================================================= */
+
+:root,
+.theme-light {
+  /* -----------------------------------------------------------------------
+     PRESET 1: MODERN ARCHITECTURAL SLATE (Active)
+     Replaces generic warm ivory with crisp, prestigious institutional white
+     and architectural slate-50/100 surfaces.
+     ----------------------------------------------------------------------- */
+  --color-surface-base: #FFFFFF;
+  --color-surface-elevated: #F8FAFC;
+  --color-surface-sunken: #F1F5F9;
+  --color-surface-popover: #FFFFFF;
+
+  --color-text-primary: #0F172A;
+  --color-text-secondary: #334155;
+  --color-text-muted: #64748B;
+  --color-text-accent: #C75B2B;
+  --color-text-inverse: #FFFFFF;
+
+  --color-border-subtle: #E2E8F0;
+  --color-border-bold: #CBD5E1;
+  --color-border-focus: #C75B2B;
+
+  --color-btn-primary-bg: #C75B2B;
+  --color-btn-primary-hover: #B34E22;
+  --color-btn-primary-text: #FFFFFF;
+
+  --color-btn-secondary-bg: #FFFFFF;
+  --color-btn-secondary-hover: #F1F5F9;
+  --color-btn-secondary-text: #0F172A;
+
+  --color-brand-copper: #C75B2B;
+  --color-brand-amber: #E69A57;
+  --color-brand-charcoal: #0B141B;
+  --color-brand-ivory: #F8FAFC;
+  --color-focus-ring: #C75B2B;
+
+  --color-header-bg: rgba(255, 255, 255, 0.95);
+  --color-header-border: #E2E8F0;
+
+  /* -----------------------------------------------------------------------
+     ALTERNATIVE PRESET REFERENCE (Uncomment to test):
+     
+     PRESET 2 (Industrial Titanium):
+     --color-surface-base: #FAFAFA;
+     --color-surface-elevated: #FFFFFF;
+     --color-surface-sunken: #F4F4F5;
+     --color-text-primary: #18181B;
+     --color-text-secondary: #3F3F46;
+     --color-border-subtle: #E4E4E7;
+
+     PRESET 4 (Legacy Warm Ivory):
+     --color-surface-base: #F7F2EA;
+     --color-surface-elevated: #FFFFFF;
+     --color-surface-sunken: #EFE9DF;
+     --color-text-primary: #15212A;
+     --color-border-subtle: #DDD4CA;
+     ----------------------------------------------------------------------- */
+}
+
+.theme-dark {
+  --color-surface-base: #0B141B;
+  --color-surface-elevated: #15212A;
+  --color-surface-sunken: #080E13;
+  --color-surface-popover: #1D2D3A;
+
+  --color-text-primary: #FFFFFF;
+  --color-text-secondary: #D4DBDD;
+  --color-text-muted: #8E969B;
+  --color-text-accent: #E69A57;
+  --color-text-inverse: #0B141B;
+
+  --color-border-subtle: rgba(255, 255, 255, 0.12);
+  --color-border-bold: rgba(255, 255, 255, 0.22);
+  --color-border-focus: #E69A57;
+
+  --color-btn-primary-bg: #C75B2B;
+  --color-btn-primary-hover: #B34E22;
+  --color-btn-primary-text: #FFFFFF;
+
+  --color-btn-secondary-bg: #15212A;
+  --color-btn-secondary-hover: #1D2D3A;
+  --color-btn-secondary-text: #FFFFFF;
+
+  --color-brand-copper: #C75B2B;
+  --color-brand-amber: #E69A57;
+  --color-brand-charcoal: #0B141B;
+  --color-brand-ivory: #F8FAFC;
+  --color-focus-ring: #E69A57;
+
+  --color-header-bg: rgba(11, 20, 27, 0.95);
+  --color-header-border: rgba(255, 255, 255, 0.12);
+}
+
+.theme-overlay {
+  --color-surface-base: transparent;
+  --color-surface-elevated: rgba(21, 33, 42, 0.85);
+  --color-surface-sunken: rgba(11, 20, 27, 0.92);
+  --color-surface-popover: #1D2D3A;
+
+  --color-text-primary: #FFFFFF;
+  --color-text-secondary: #D4DBDD;
+  --color-text-muted: #B0BCC3;
+  --color-text-accent: #E69A57;
+  --color-text-inverse: #0B141B;
+
+  --color-border-subtle: rgba(255, 255, 255, 0.18);
+  --color-border-bold: rgba(255, 255, 255, 0.35);
+  --color-border-focus: #E69A57;
+
+  --color-btn-primary-bg: #C75B2B;
+  --color-btn-primary-hover: #B34E22;
+  --color-btn-primary-text: #FFFFFF;
+
+  --color-btn-secondary-bg: rgba(21, 33, 42, 0.85);
+  --color-btn-secondary-hover: rgba(29, 45, 58, 0.95);
+  --color-btn-secondary-text: #FFFFFF;
+
+  --color-brand-copper: #C75B2B;
+  --color-brand-amber: #E69A57;
+  --color-brand-charcoal: #0B141B;
+  --color-brand-ivory: #F8FAFC;
+  --color-focus-ring: #E69A57;
+
+  --color-header-bg: rgba(11, 20, 27, 0.85);
+  --color-header-border: rgba(255, 255, 255, 0.15);
+}
+
+/* Semantic utility classes */
+.bg-surface-base {
+  background-color: var(--color-surface-base);
+}
+
+.bg-surface-elevated {
+  background-color: var(--color-surface-elevated);
+}
+
+.bg-surface-sunken {
+  background-color: var(--color-surface-sunken);
+}
+
+.text-token-primary {
+  color: var(--color-text-primary);
+}
+
+.text-token-secondary {
+  color: var(--color-text-secondary);
+}
+
+.text-token-muted {
+  color: var(--color-text-muted);
+}
+
+.text-token-accent {
+  color: var(--color-text-accent);
+}
+
+.border-token-subtle {
+  border-color: var(--color-border-subtle);
+}
+
+.border-token-bold {
+  border-color: var(--color-border-bold);
+}
+
+.border-token-focus {
+  border-color: var(--color-border-focus);
+}
+
+.focus-ring {
+  outline: none;
+}
+
+.focus-ring:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Marquee animation */
+@keyframes marquee-scroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll var(--marquee-duration, 48s) linear infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none !important;
+    transform: none !important;
+  }
+}
