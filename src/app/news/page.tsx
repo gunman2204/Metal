@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { NEWS_DATA } from "@/content/news";
-import { Calendar, User, MapPin, ArrowRight } from "lucide-react";
+import { ArrowUpRight, User, MapPin } from "lucide-react";
 
 export default function NewsPage() {
   const [filter, setFilter] = useState<"ALL" | "NEWS" | "EVENT" | "ACHIEVEMENT">("ALL");
@@ -16,31 +16,31 @@ export default function NewsPage() {
   const getBadgeClass = (type: string) => {
     switch (type) {
       case "NEWS":
-        return "bg-[var(--color-brand-copper)] text-white";
+        return "border-[var(--color-brand-copper)]/50 text-[var(--color-brand-copper)] bg-[var(--color-brand-copper)]/8";
       case "EVENT":
-        return "bg-[#15212A] text-white";
+        return "border-slate-600/40 text-slate-800 bg-slate-100";
       case "ACHIEVEMENT":
-        return "bg-[var(--color-brand-amber)] text-[#0B141B]";
+        return "border-amber-600/50 text-amber-700 bg-amber-50";
       default:
-        return "bg-surface-sunken text-token-primary";
+        return "border-token-subtle text-token-primary bg-surface-sunken";
     }
   };
 
   return (
     <main className="theme-light bg-surface-base text-token-primary min-h-screen pt-28 sm:pt-36 pb-20">
       {/* Page Header */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12 sm:mb-16">
-        <span className="font-sans text-xs sm:text-sm font-bold tracking-[0.2em] uppercase text-token-accent block mb-3">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-10 sm:mb-14">
+        <span className="font-mono text-xs font-bold tracking-[0.2em] uppercase text-token-accent block mb-2">
           ANNOUNCEMENTS & BULLETINS
         </span>
-        <h1 className="font-serif text-4xl sm:text-5xl md:text-6xl font-normal tracking-tight text-token-primary max-w-4xl leading-[1.12]">
-          Department Announcements & Seminars.
+        <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl font-normal tracking-tight text-token-primary max-w-4xl leading-tight">
+          Department Announcements & Seminars
         </h1>
-        <p className="font-sans text-lg sm:text-xl text-token-muted mt-4 max-w-3xl font-light leading-relaxed">
+        <p className="font-sans text-base sm:text-lg text-token-muted mt-3 max-w-3xl font-light leading-relaxed">
           Stay informed about research breakthroughs, visiting global scholars, technical symposia, and accolades earned by our students and faculty.
         </p>
 
-        {/* Filter Buttons */}
+        {/* Filter Tabs */}
         <div className="flex flex-wrap items-center gap-2 mt-8 border-b border-token-subtle pb-4">
           {[
             { id: "ALL", label: "ALL BULLETINS" },
@@ -63,56 +63,72 @@ export default function NewsPage() {
         </div>
       </div>
 
-      {/* Bulletins List */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-        {filteredNews.map((item) => (
-          <Link
-            key={item.id}
-            href={`/news/${item.slug}`}
-            className="block p-6 sm:p-8 bg-surface-elevated border border-token-subtle shadow-sm space-y-4 hover:border-token-accent transition-all group focus-ring"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <span
-                className={`font-sans text-[11px] font-bold uppercase tracking-[0.16em] px-3 py-1 ${getBadgeClass(
-                  item.type
-                )}`}
-              >
-                {item.type}
-              </span>
-              <div className="flex items-center gap-2 text-xs font-mono text-token-muted">
-                <Calendar className="w-3.5 h-3.5 text-token-accent" />
-                <span>{item.date}</span>
-              </div>
-            </div>
+      {/* Bulletins List: Perfectly Aligned Content with Eyebrow Metadata */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="border-t border-token-subtle divide-y divide-token-subtle">
+          {filteredNews.map((item) => (
+            <Link
+              key={item.id}
+              href={`/news/${item.slug}`}
+              className="group block py-7 sm:py-8 px-4 -mx-4 hover:bg-surface-elevated/80 transition-all duration-200 focus-ring"
+            >
+              {/* Eyebrow Meta Line */}
+              <div className="flex items-center justify-between gap-4 mb-2.5">
+                <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+                  <span
+                    className={`font-mono text-[10px] font-bold uppercase tracking-[0.16em] px-2.5 py-0.5 border ${getBadgeClass(
+                      item.type
+                    )}`}
+                  >
+                    {item.type}
+                  </span>
+                  <span className="text-token-muted/40 font-mono text-xs">/</span>
+                  <span className="font-mono text-xs text-token-muted uppercase tracking-wider">
+                    {item.date}
+                  </span>
+                  {item.speakerOrAuthor && (
+                    <>
+                      <span className="hidden sm:inline text-token-muted/40 font-mono text-xs">/</span>
+                      <span className="hidden sm:inline-flex items-center gap-1 font-sans text-xs text-token-secondary font-medium">
+                        <User className="w-3 h-3 text-token-accent" />
+                        {item.speakerOrAuthor}
+                      </span>
+                    </>
+                  )}
+                  {item.location && (
+                    <>
+                      <span className="hidden md:inline text-token-muted/40 font-mono text-xs">/</span>
+                      <span className="hidden md:inline-flex items-center gap-1 font-sans text-xs text-token-muted font-normal">
+                        <MapPin className="w-3 h-3 text-token-accent" />
+                        {item.location}
+                      </span>
+                    </>
+                  )}
+                </div>
 
-            <div>
-              <h2 className="font-serif text-xl sm:text-2xl font-bold text-token-primary group-hover:text-token-accent transition-colors">
+                {/* Right: Sleek Diagonal Arrow with Label on Hover */}
+                <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-token-muted group-hover:text-token-accent transition-colors shrink-0">
+                  <span className="hidden sm:inline opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200">
+                    Read Bulletin
+                  </span>
+                  <div className="w-7 h-7 rounded-none border border-token-subtle group-hover:border-token-accent group-hover:bg-[var(--color-brand-copper)] flex items-center justify-center transition-all duration-200">
+                    <ArrowUpRight className="w-3.5 h-3.5 text-token-primary group-hover:text-white transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </div>
+                </div>
+              </div>
+
+              {/* Title: 100% Left-Aligned */}
+              <h2 className="font-serif text-xl sm:text-2xl font-normal text-token-primary group-hover:text-token-accent transition-colors leading-snug">
                 {item.title}
               </h2>
-              {item.speakerOrAuthor && (
-                <p className="font-sans text-xs sm:text-sm text-token-accent font-medium mt-1 flex items-center gap-1.5">
-                  <User className="w-3.5 h-3.5 shrink-0" />
-                  {item.speakerOrAuthor}
-                </p>
-              )}
-              {item.location && (
-                <p className="font-sans text-xs text-token-muted mt-1 flex items-center gap-1.5">
-                  <MapPin className="w-3.5 h-3.5 shrink-0" />
-                  {item.location}
-                </p>
-              )}
-            </div>
 
-            <p className="font-sans text-sm sm:text-base text-token-secondary leading-relaxed">
-              {item.summary}
-            </p>
-
-            <div className="pt-2 flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-token-accent group-hover:translate-x-1 transition-transform">
-              <span>Read Full Bulletin</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </div>
-          </Link>
-        ))}
+              {/* Summary Description */}
+              <p className="font-sans text-sm sm:text-base text-token-secondary mt-2.5 font-normal leading-relaxed line-clamp-2 max-w-4xl">
+                {item.summary}
+              </p>
+            </Link>
+          ))}
+        </div>
       </div>
     </main>
   );

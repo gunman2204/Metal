@@ -172,10 +172,5 @@ export const MAIN_NAVIGATION: NavItem[] = [
       },
     ],
   },
-  {
-    title: "Contact",
-    href: "/contact",
-    description: "Department location, office contacts, visitor directions, and queries",
-  },
 ];
 

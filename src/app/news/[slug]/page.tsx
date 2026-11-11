@@ -2,7 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { NEWS_DATA } from "@/content/news";
-import { Calendar, User, MapPin, ArrowLeft, Share2, Tag } from "lucide-react";
+import { Calendar, User, MapPin, ArrowLeft, Tag } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 
 interface NewsArticlePageProps {

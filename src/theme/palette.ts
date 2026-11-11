@@ -99,6 +99,11 @@ export interface ThemeSemanticTokens {
     scrim: string;
     gradient: string;
   };
+  header: {
+    bg: string;
+    border: string;
+    shadow: string;
+  };
 }
 
 export const lightTheme: ThemeSemanticTokens = {
@@ -134,6 +139,11 @@ export const lightTheme: ThemeSemanticTokens = {
     scrim: "rgba(255, 255, 255, 0.9)",
     gradient: "linear-gradient(180deg, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0.98) 100%)",
   },
+  header: {
+    bg: "rgba(255, 255, 255, 0.88)",
+    border: "rgba(203, 213, 225, 0.95)",
+    shadow: "0 4px 24px -2px rgba(15, 23, 42, 0.08), 0 1px 4px 0 rgba(15, 23, 42, 0.04)",
+  },
 };
 
 export const darkTheme: ThemeSemanticTokens = {
@@ -168,6 +178,11 @@ export const darkTheme: ThemeSemanticTokens = {
   overlay: {
     scrim: "rgba(11, 20, 27, 0.76)",
     gradient: "linear-gradient(180deg, rgba(11,20,27,0.3) 0%, rgba(11,20,27,0.92) 100%)",
+  },
+  header: {
+    bg: "rgba(11, 20, 27, 0.9)",
+    border: "rgba(255, 255, 255, 0.14)",
+    shadow: "0 4px 24px -2px rgba(0, 0, 0, 0.5), 0 1px 4px 0 rgba(0, 0, 0, 0.2)",
   },
 };
 

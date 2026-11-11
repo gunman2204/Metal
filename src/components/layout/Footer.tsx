@@ -28,13 +28,21 @@ export function Footer() {
             </p>
           </div>
 
-          <button
-            onClick={scrollToTop}
-            className="flex items-center gap-2 px-6 py-3 rounded-none border border-token-subtle bg-surface-elevated text-token-primary hover:border-token-accent hover:text-token-accent hover:bg-surface-sunken text-xs font-bold uppercase tracking-widest transition-all duration-300 w-fit focus-ring"
-            aria-label="Scroll back to top of the page"
-          >
-            Back to Top <ArrowUp className="w-4 h-4" />
-          </button>
+          <div className="flex flex-wrap items-center gap-3">
+            <Link
+              href="/contact"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-none bg-[var(--color-brand-copper)] text-white hover:bg-[var(--color-brand-copper)]/90 text-xs font-bold uppercase tracking-widest transition-all duration-200 focus-ring shadow-sm"
+            >
+              Contact Department <Mail className="w-4 h-4" />
+            </Link>
+            <button
+              onClick={scrollToTop}
+              className="flex items-center gap-2 px-6 py-3 rounded-none border border-token-subtle bg-surface-elevated text-token-primary hover:border-token-accent hover:text-token-accent hover:bg-surface-sunken text-xs font-bold uppercase tracking-widest transition-all duration-300 w-fit focus-ring"
+              aria-label="Scroll back to top of the page"
+            >
+              Back to Top <ArrowUp className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
         {/* Secondary Sitemap Column Grid */}
