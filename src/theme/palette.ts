@@ -109,7 +109,7 @@ export interface ThemeSemanticTokens {
 export const lightTheme: ThemeSemanticTokens = {
   surface: {
     base: "#FFFFFF",
-    elevated: "#F8FAFC",
+    elevated: "#FFFFFF",
     sunken: "#F1F5F9",
     popover: "#FFFFFF",
   },

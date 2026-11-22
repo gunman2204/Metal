@@ -27,24 +27,26 @@ export default function FacilitiesPage() {
         </p>
       </div>
 
-      {/* Virtual Lab Tour & Video Demonstration (Section 10) */}
-      <section id="virtual-tour" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-20 sm:mb-28">
-        <div className="mb-8">
-          <span className="font-mono text-xs font-bold text-token-accent uppercase tracking-widest block mb-2">
-            ON-DEMAND REEL
-          </span>
-          <h2 className="font-serif text-3xl sm:text-4xl font-normal text-token-primary">
-            Virtual Laboratory Tour
-          </h2>
-        </div>
+      {/* Virtual Lab Tour & Video Demonstration (Section 10) - Shade 2 Architectural Band */}
+      <section id="virtual-tour" className="bg-surface-sunken py-16 sm:py-20 border-y border-token-subtle mb-20 sm:mb-28">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="mb-8">
+            <span className="font-mono text-xs font-bold text-token-accent uppercase tracking-widest block mb-2">
+              ON-DEMAND REEL
+            </span>
+            <h2 className="font-serif text-3xl sm:text-4xl font-normal text-token-primary">
+              Virtual Laboratory Tour
+            </h2>
+          </div>
 
-        <VideoModal
-          title="Inside MME Laboratories: High-Resolution Imaging & Thermo-Mechanical Testing"
-          poster="/media/facilities-advanced.jpg"
-          youtubeId="vBfnZ4s99Kk"
-          caption="Detailed walkthrough of the FEG-TEM, FEG-SEM, Gleeble 3800 simulator, and additive synthesis workstations."
-          className="shadow-xl"
-        />
+          <VideoModal
+            title="Inside MME Laboratories: High-Resolution Imaging & Thermo-Mechanical Testing"
+            poster="/media/facilities-advanced.jpg"
+            youtubeId="vBfnZ4s99Kk"
+            caption="Detailed walkthrough of the FEG-TEM, FEG-SEM, Gleeble 3800 simulator, and additive synthesis workstations."
+            className="shadow-xl"
+          />
+        </div>
       </section>
 
       {/* Facilities Directory */}

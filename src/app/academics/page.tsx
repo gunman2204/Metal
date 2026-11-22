@@ -101,7 +101,7 @@ export default function AcademicsPage() {
       </section>
 
       {/* Core Courses Catalog */}
-      <section id="courses" className="bg-surface-elevated py-20 border-y border-token-subtle mb-20 sm:mb-28">
+      <section id="courses" className="bg-surface-sunken py-20 border-y border-token-subtle mb-20 sm:mb-28">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-12">
             <span className="font-mono text-xs font-bold text-token-accent uppercase tracking-widest block mb-2">
@@ -119,7 +119,7 @@ export default function AcademicsPage() {
             {CORE_COURSES.map((course) => (
               <div
                 key={course.code}
-                className="p-6 bg-surface-base border border-token-subtle space-y-3 shadow-sm hover:border-token-accent transition-colors"
+                className="p-6 bg-white border border-token-subtle space-y-3 shadow-sm hover:border-token-accent transition-colors"
               >
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-xs font-bold text-token-accent">
