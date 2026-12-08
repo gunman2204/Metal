@@ -191,50 +191,59 @@ export default async function AboutPage() {
 
           {/* Elevated Crisp White Leadership Cards on Slate-100 Band */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="p-6 bg-white border border-token-subtle space-y-3 shadow-sm hover:shadow-md hover:border-token-accent transition-all">
+            <a
+              href="/people/shiv-brat-singh"
+              className="p-6 bg-white border border-token-subtle space-y-3 shadow-sm hover:shadow-md hover:border-token-accent transition-all block"
+            >
               <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-token-accent block">
                 Head of Department
-              </span>
-              <h3 className="font-serif text-xl font-bold text-token-primary">
-                Prof. Indrani Sen
-              </h3>
-              <p className="text-xs text-token-muted">
-                Ph.D., IISc Bangalore · Associate Professor & HOD
-              </p>
-              <p className="text-xs text-token-secondary font-mono pt-1">
-                hod@metal.iitkgp.ac.in
-              </p>
-            </div>
-
-            <div className="p-6 bg-white border border-token-subtle space-y-3 shadow-sm hover:shadow-md hover:border-token-accent transition-all">
-              <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-token-accent block">
-                Undergraduate Advisor (B.Tech)
-              </span>
-              <h3 className="font-serif text-xl font-bold text-token-primary">
-                Prof. Sankha Mukherjee
-              </h3>
-              <p className="text-xs text-token-muted">
-                Ph.D., Purdue University · Assistant Professor
-              </p>
-              <p className="text-xs text-token-secondary font-mono pt-1">
-                smukherjee@metal.iitkgp.ac.in
-              </p>
-            </div>
-
-            <div className="p-6 bg-white border border-token-subtle space-y-3 shadow-sm hover:shadow-md hover:border-token-accent transition-all">
-              <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-token-accent block">
-                Postgraduate Coordinator (M.Tech & Ph.D.)
               </span>
               <h3 className="font-serif text-xl font-bold text-token-primary">
                 Prof. Shiv Brat Singh
               </h3>
               <p className="text-xs text-token-muted">
-                Ph.D., Cambridge University · Professor
+                Ph.D., University of Cambridge · Professor & HOD
               </p>
               <p className="text-xs text-token-secondary font-mono pt-1">
                 sbs22@metal.iitkgp.ac.in
               </p>
-            </div>
+            </a>
+
+            <a
+              href="/people/indrani-sen"
+              className="p-6 bg-white border border-token-subtle space-y-3 shadow-sm hover:shadow-md hover:border-token-accent transition-all block"
+            >
+              <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-token-accent block">
+                Professor · Smart & Aerospace Alloys
+              </span>
+              <h3 className="font-serif text-xl font-bold text-token-primary">
+                Prof. Indrani Sen
+              </h3>
+              <p className="text-xs text-token-muted">
+                Ph.D., IISc Bangalore · Professor
+              </p>
+              <p className="text-xs text-token-secondary font-mono pt-1">
+                indrani.sen@metal.iitkgp.ac.in
+              </p>
+            </a>
+
+            <a
+              href="/people/sankha-mukherjee"
+              className="p-6 bg-white border border-token-subtle space-y-3 shadow-sm hover:shadow-md hover:border-token-accent transition-all block"
+            >
+              <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-token-accent block">
+                Energy & Computational Materials
+              </span>
+              <h3 className="font-serif text-xl font-bold text-token-primary">
+                Dr. Sankha Mukherjee
+              </h3>
+              <p className="text-xs text-token-muted">
+                Ph.D., Purdue University · Assistant Professor Grade-I
+              </p>
+              <p className="text-xs text-token-secondary font-mono pt-1">
+                sankha@metal.iitkgp.ac.in
+              </p>
+            </a>
           </div>
         </div>
       </section>
