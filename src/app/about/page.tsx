@@ -1,5 +1,6 @@
 import React from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { getAlumniStories, getSiteConfigSetting } from "@/lib/cms";
 import { CheckCircle2, Award, Compass } from "lucide-react";
@@ -41,8 +42,8 @@ export default async function AboutPage() {
           {/* Hero Panoramic Image Frame */}
           <div className="relative aspect-[21/8] w-full overflow-hidden border border-token-subtle shadow-sm bg-black/5">
             <Image
-              src={siteConfig.legacyImage || "/media/legacy-foundry.jpg"}
-              alt="Department heritage and foundry laboratory"
+              src={siteConfig.aboutHeroImage || "/media/building_image.jpeg"}
+              alt="Department of Metallurgical & Materials Engineering Building, IIT Kharagpur"
               fill
               priority
               className="object-cover"
@@ -191,7 +192,7 @@ export default async function AboutPage() {
 
           {/* Elevated Crisp White Leadership Cards on Slate-100 Band */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <a
+            <Link
               href="/people/shiv-brat-singh"
               className="p-6 bg-white border border-token-subtle space-y-3 shadow-sm hover:shadow-md hover:border-token-accent transition-all block"
             >
@@ -207,9 +208,9 @@ export default async function AboutPage() {
               <p className="text-xs text-token-secondary font-mono pt-1">
                 sbs22@metal.iitkgp.ac.in
               </p>
-            </a>
+            </Link>
 
-            <a
+            <Link
               href="/people/indrani-sen"
               className="p-6 bg-white border border-token-subtle space-y-3 shadow-sm hover:shadow-md hover:border-token-accent transition-all block"
             >
@@ -225,9 +226,9 @@ export default async function AboutPage() {
               <p className="text-xs text-token-secondary font-mono pt-1">
                 indrani.sen@metal.iitkgp.ac.in
               </p>
-            </a>
+            </Link>
 
-            <a
+            <Link
               href="/people/sankha-mukherjee"
               className="p-6 bg-white border border-token-subtle space-y-3 shadow-sm hover:shadow-md hover:border-token-accent transition-all block"
             >
@@ -243,7 +244,7 @@ export default async function AboutPage() {
               <p className="text-xs text-token-secondary font-mono pt-1">
                 sankha@metal.iitkgp.ac.in
               </p>
-            </a>
+            </Link>
           </div>
         </div>
       </section>

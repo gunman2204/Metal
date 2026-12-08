@@ -17,7 +17,8 @@ function createPrismaClient() {
             if (
               msg.includes("Closed") ||
               msg.includes("P1017") ||
-              msg.includes("P1001")
+              msg.includes("P1001") ||
+              msg.includes("P2024")
             ) {
               return await query(args);
             }

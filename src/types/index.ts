@@ -155,6 +155,7 @@ export interface SiteConfigData {
   heroImage: string;
   facilitiesBannerImage: string;
   legacyImage?: string;
+  aboutHeroImage?: string;
   spotlightImage?: string;
 }
 

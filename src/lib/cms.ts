@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { revalidatePath } from "next/cache";
 import {
   FacilityCategory,
@@ -139,7 +140,7 @@ export async function getFacultyMembers(options?: {
   }));
 }
 
-export async function getFacultyMemberBySlug(
+export const getFacultyMemberBySlug = cache(async function getFacultyMemberBySlug(
   slug: string
 ): Promise<FacultyMember | null> {
   const row = await prisma.facultyMember.findFirst({
@@ -181,7 +182,7 @@ export async function getFacultyMemberBySlug(
     coursesTaught: row.coursesTaught.map((c) => c.title),
     laboratories: row.laboratories.map((l) => l.name),
   };
-}
+});
 
 export async function getResearchAreas(): Promise<ResearchArea[]> {
   const rows = await prisma.researchArea.findMany({
@@ -333,7 +334,9 @@ export async function getNewsItems(options?: {
   }));
 }
 
-export async function getNewsItemBySlug(slug: string): Promise<NewsItem | null> {
+export const getNewsItemBySlug = cache(async function getNewsItemBySlug(
+  slug: string
+): Promise<NewsItem | null> {
   const row = await prisma.newsItem.findFirst({
     where: { slug, isPublished: true },
     include: {
@@ -358,7 +361,7 @@ export async function getNewsItemBySlug(slug: string): Promise<NewsItem | null> 
     featured: row.featured,
     isPublished: row.isPublished,
   };
-}
+});
 
 export async function getAlumniStories(): Promise<AlumniStory[]> {
   const rows = await prisma.alumniStory.findMany({
@@ -396,7 +399,8 @@ export async function getMediaItems(): Promise<MediaItem[]> {
   }));
 }
 
-export async function getSiteConfigSetting(): Promise<SiteConfigData> {
+export const getSiteConfigSetting = cache(
+  async function getSiteConfigSetting(): Promise<SiteConfigData> {
   const fallback: SiteConfigData = {
     name: SITE_CONFIG.name,
     shortName: SITE_CONFIG.shortName,
@@ -409,6 +413,7 @@ export async function getSiteConfigSetting(): Promise<SiteConfigData> {
     heroImage: "/media/hero-molten.jpg",
     facilitiesBannerImage: "/media/facilities-advanced.jpg",
     legacyImage: "/media/legacy-foundry.jpg",
+    aboutHeroImage: "/media/building_image.jpeg",
     spotlightImage: "/media/research-spotlight.jpg",
   };
 
@@ -423,7 +428,7 @@ export async function getSiteConfigSetting(): Promise<SiteConfigData> {
   } catch {
     return fallback;
   }
-}
+});
 
 export async function getHomepageSectionsSetting(): Promise<
   HomepageSectionConfig[]

@@ -869,6 +869,7 @@ export async function updateResource(
           prev.heroImage,
           prev.facilitiesBannerImage,
           prev.legacyImage,
+          prev.aboutHeroImage,
           prev.spotlightImage,
         ].filter(
           (u): u is string => typeof u === "string" && !nextStr.includes(u)

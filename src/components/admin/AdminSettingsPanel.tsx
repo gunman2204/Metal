@@ -170,10 +170,18 @@ export function AdminSettingsPanel() {
             folder="facilities"
           />
           <CloudinaryImageUpload
-            label="About / Legacy Image"
+            label="Homepage Legacy Section Image"
             value={siteConfig.legacyImage ?? "/media/legacy-foundry.jpg"}
             onChange={(url) =>
               setSiteConfig({ ...siteConfig, legacyImage: url })
+            }
+            folder="general"
+          />
+          <CloudinaryImageUpload
+            label="About Page Hero Building Image"
+            value={siteConfig.aboutHeroImage ?? "/media/building_image.jpeg"}
+            onChange={(url) =>
+              setSiteConfig({ ...siteConfig, aboutHeroImage: url })
             }
             folder="general"
           />
