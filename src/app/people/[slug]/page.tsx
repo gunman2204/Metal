@@ -15,10 +15,14 @@ interface PageProps {
 }
 
 export async function generateStaticParams() {
-  const members = await getFacultyMembers();
-  return members.map((member) => ({
-    slug: member.slug,
-  }));
+  try {
+    const members = await getFacultyMembers();
+    return members.map((member) => ({
+      slug: member.slug,
+    }));
+  } catch {
+    return [];
+  }
 }
 
 export async function generateMetadata({ params }: PageProps) {

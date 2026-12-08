@@ -15,10 +15,14 @@ interface NewsArticlePageProps {
 }
 
 export async function generateStaticParams() {
-  const items = await getNewsItems();
-  return items.map((item) => ({
-    slug: item.slug,
-  }));
+  try {
+    const items = await getNewsItems();
+    return items.map((item) => ({
+      slug: item.slug,
+    }));
+  } catch {
+    return [];
+  }
 }
 
 export async function generateMetadata({ params }: NewsArticlePageProps) {

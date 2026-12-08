@@ -1,0 +1,12 @@
+node_modules
+.next
+.next-build
+.git
+.env
+.env.*
+!.env.example
+npm-debug.log*
+.DS_Store
+*.tsbuildinfo
+next-env.d.ts
+coverage
