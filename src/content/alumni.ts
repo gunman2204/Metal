@@ -12,6 +12,20 @@ export interface AlumniStory {
 
 export const ALUMNI_STORIES: AlumniStory[] = [
   {
+    id: "sundar-pichai",
+    name: "Sundar Pichai",
+    batch: "B.Tech 1993",
+    currentRole: "Chief Executive Officer (CEO)",
+    organization: "Google & Alphabet Inc.",
+    quote:
+      "These moments shaped the course of my life, putting me on a path to Google and to help bring technology to as many people as possible.",
+    story:
+      "Graduating in 1993 with the Institute Silver Medal in Metallurgical and Materials Engineering, Sundar Pichai earned an M.S. from Stanford University and an MBA from Wharton before joining Google in 2004, leading Chrome, Android, and Search as CEO of Google and Alphabet. IIT Kharagpur conferred an honorary Doctor of Science upon him in 2024.",
+    image:
+      "https://res.cloudinary.com/zuhfxmvu/image/upload/v1796733785/mme-cms/alumni/sundar-pichai.jpg",
+    impactArea: "Industry Leadership",
+  },
+  {
     id: "debashish-bhattacharjee",
     name: "Dr. Debashish Bhattacharjee",
     batch: "B.Tech 1986",

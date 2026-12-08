@@ -267,7 +267,11 @@ export default async function AboutPage() {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div
+              className={`grid grid-cols-1 gap-6 ${
+                alumniStories.length === 4 ? "md:grid-cols-2" : "md:grid-cols-3"
+              }`}
+            >
               {alumniStories.map((alum) => (
                 <div
                   key={alum.id}
@@ -280,7 +284,7 @@ export default async function AboutPage() {
                           src={alum.image}
                           alt={alum.name}
                           fill
-                          className="object-cover"
+                          className="object-cover object-top"
                           sizes="48px"
                         />
                       </div>
