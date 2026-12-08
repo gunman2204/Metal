@@ -1,0 +1,407 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL_POOLED")
+  directUrl = env("DATABASE_URL")
+}
+
+enum PersonRole {
+  FACULTY
+  SCHOLAR
+  STAFF
+}
+
+enum ProgramLevel {
+  UNDERGRADUATE
+  POSTGRADUATE
+  DOCTORAL
+}
+
+enum CourseLevel {
+  UG
+  PG
+}
+
+enum FacilityCategory {
+  CHARACTERIZATION
+  MECHANICAL_TESTING
+  PROCESSING_SYNTHESIS
+  COMPUTATION
+}
+
+enum NewsType {
+  NEWS
+  EVENT
+  ACHIEVEMENT
+}
+
+enum MediaType {
+  VIDEO
+  IMAGE
+}
+
+enum MediaCategory {
+  TOUR
+  RESEARCH
+  CAMPUS
+}
+
+enum ImpactArea {
+  INDUSTRY_LEADERSHIP
+  ACADEMIC_PIONEERING
+  RESEARCH_BREAKTHROUGH
+}
+
+enum InquiryStatus {
+  NEW
+  IN_REVIEW
+  RESOLVED
+}
+
+model FacultyMember {
+  id          String     @id @default(cuid())
+  slug        String     @unique
+  name        String
+  designation String
+  role        PersonRole @default(FACULTY)
+  email       String     @unique
+  phone       String?
+  office      String?
+  image       String
+  profileUrl  String?
+  isPublished Boolean    @default(true)
+  sortOrder   Int        @default(0)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  education             FacultyEducation[]
+  researchInterests     FacultyResearchInterest[]
+  areasOfSpecialization FacultySpecialization[]
+  selectedPublications  Publication[]
+  coursesTaught         FacultyCourse[]
+  laboratories          FacultyLaboratory[]
+  researchAreasLed      ResearchAreaFaculty[]
+
+  @@index([isPublished, role, sortOrder])
+  @@index([role, sortOrder])
+  @@index([name])
+}
+
+model FacultyEducation {
+  id        String        @id @default(cuid())
+  facultyId String
+  degree    String
+  sortOrder Int           @default(0)
+  faculty   FacultyMember @relation(fields: [facultyId], references: [id], onDelete: Cascade)
+
+  @@index([facultyId, sortOrder])
+}
+
+model FacultyResearchInterest {
+  id        String        @id @default(cuid())
+  facultyId String
+  topic     String
+  sortOrder Int           @default(0)
+  faculty   FacultyMember @relation(fields: [facultyId], references: [id], onDelete: Cascade)
+
+  @@index([facultyId, sortOrder])
+}
+
+model FacultySpecialization {
+  id        String        @id @default(cuid())
+  facultyId String
+  area      String
+  sortOrder Int           @default(0)
+  faculty   FacultyMember @relation(fields: [facultyId], references: [id], onDelete: Cascade)
+
+  @@index([facultyId, sortOrder])
+  @@index([area])
+}
+
+model Publication {
+  id        String        @id @default(cuid())
+  facultyId String
+  title     String
+  journal   String
+  year      Int
+  doi       String?
+  sortOrder Int           @default(0)
+  faculty   FacultyMember @relation(fields: [facultyId], references: [id], onDelete: Cascade)
+
+  @@index([facultyId, year(sort: Desc)])
+}
+
+model FacultyCourse {
+  id        String        @id @default(cuid())
+  facultyId String
+  title     String
+  sortOrder Int           @default(0)
+  faculty   FacultyMember @relation(fields: [facultyId], references: [id], onDelete: Cascade)
+
+  @@index([facultyId, sortOrder])
+}
+
+model FacultyLaboratory {
+  id         String              @id @default(cuid())
+  facultyId  String
+  facilityId String?
+  name       String
+  sortOrder  Int                 @default(0)
+  faculty    FacultyMember       @relation(fields: [facultyId], references: [id], onDelete: Cascade)
+  facility   LaboratoryFacility? @relation(fields: [facilityId], references: [id], onDelete: SetNull)
+
+  @@index([facultyId, sortOrder])
+  @@index([facilityId])
+}
+
+model ResearchArea {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  number      String
+  title       String
+  tagline     String
+  description String
+  image       String
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  topics              ResearchTopic[]
+  highlightedProjects ResearchProject[]
+  leadFaculty         ResearchAreaFaculty[]
+
+  @@index([sortOrder])
+}
+
+model ResearchTopic {
+  id             String       @id @default(cuid())
+  researchAreaId String
+  title          String
+  sortOrder      Int          @default(0)
+  researchArea   ResearchArea @relation(fields: [researchAreaId], references: [id], onDelete: Cascade)
+
+  @@index([researchAreaId, sortOrder])
+}
+
+model ResearchProject {
+  id             String       @id @default(cuid())
+  researchAreaId String
+  title          String
+  sortOrder      Int          @default(0)
+  researchArea   ResearchArea @relation(fields: [researchAreaId], references: [id], onDelete: Cascade)
+
+  @@index([researchAreaId, sortOrder])
+}
+
+model ResearchAreaFaculty {
+  id             String         @id @default(cuid())
+  researchAreaId String
+  facultyId      String?
+  facultyName    String
+  sortOrder      Int            @default(0)
+  researchArea   ResearchArea   @relation(fields: [researchAreaId], references: [id], onDelete: Cascade)
+  faculty        FacultyMember? @relation(fields: [facultyId], references: [id], onDelete: SetNull)
+
+  @@index([researchAreaId, sortOrder])
+  @@index([facultyId])
+}
+
+model LaboratoryFacility {
+  id              String           @id @default(cuid())
+  slug            String           @unique
+  name            String
+  category        FacilityCategory
+  description     String
+  facultyInCharge String
+  location        String
+  image           String
+  bookingPolicy   String?
+  sortOrder       Int              @default(0)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  keyEquipment FacilityEquipment[]
+  facultyLinks FacultyLaboratory[]
+
+  @@index([category, sortOrder])
+  @@index([sortOrder])
+}
+
+model FacilityEquipment {
+  id         String             @id @default(cuid())
+  facilityId String
+  name       String
+  sortOrder  Int                @default(0)
+  facility   LaboratoryFacility @relation(fields: [facilityId], references: [id], onDelete: Cascade)
+
+  @@index([facilityId, sortOrder])
+}
+
+model AcademicProgram {
+  id               String       @id @default(cuid())
+  slug             String       @unique
+  code             String
+  title            String
+  level            ProgramLevel
+  duration         String
+  degree           String
+  description      String
+  eligibility      String
+  admissionPathway String
+  sortOrder        Int          @default(0)
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  curriculumHighlights ProgramHighlight[]
+
+  @@index([level, sortOrder])
+  @@index([sortOrder])
+}
+
+model ProgramHighlight {
+  id        String          @id @default(cuid())
+  programId String
+  title     String
+  sortOrder Int             @default(0)
+  program   AcademicProgram @relation(fields: [programId], references: [id], onDelete: Cascade)
+
+  @@index([programId, sortOrder])
+}
+
+model Course {
+  id          String      @id @default(cuid())
+  code        String      @unique
+  title       String
+  credits     String
+  level       CourseLevel
+  semester    String
+  description String
+  sortOrder   Int         @default(0)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([level, semester, sortOrder])
+}
+
+model NewsItem {
+  id              String   @id @default(cuid())
+  slug            String   @unique
+  type            NewsType
+  title           String
+  date            String
+  publishedAt     DateTime @default(now())
+  speakerOrAuthor String?
+  location        String?
+  summary         String
+  coverImage      String?
+  link            String?
+  featured        Boolean  @default(false)
+  isPublished     Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  content NewsParagraph[]
+
+  @@index([isPublished, publishedAt(sort: Desc)])
+  @@index([type, publishedAt(sort: Desc)])
+  @@index([featured, publishedAt(sort: Desc)])
+}
+
+model NewsParagraph {
+  id         String   @id @default(cuid())
+  newsItemId String
+  body       String
+  sortOrder  Int      @default(0)
+  newsItem   NewsItem @relation(fields: [newsItemId], references: [id], onDelete: Cascade)
+
+  @@index([newsItemId, sortOrder])
+}
+
+model AlumniStory {
+  id           String     @id @default(cuid())
+  name         String
+  batch        String
+  currentRole  String
+  organization String
+  quote        String
+  story        String
+  image        String
+  impactArea   ImpactArea
+  sortOrder    Int        @default(0)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@index([impactArea, sortOrder])
+  @@index([sortOrder])
+}
+
+model MediaItem {
+  id        String        @id @default(cuid())
+  title     String
+  type      MediaType
+  src       String
+  poster    String?
+  youtubeId String?
+  caption   String?
+  category  MediaCategory
+  sortOrder Int           @default(0)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@index([category, sortOrder])
+  @@index([type, sortOrder])
+}
+
+model ContactInquiry {
+  id        String        @id @default(cuid())
+  name      String
+  email     String
+  category  String        @default("General")
+  subject   String
+  message   String
+  status    InquiryStatus @default(NEW)
+  adminNote String?
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@index([status, createdAt(sort: Desc)])
+  @@index([createdAt(sort: Desc)])
+}
+
+model SponsoredProject {
+  id           String   @id @default(cuid())
+  title        String   @unique
+  agency       String
+  amount       String
+  duration     String
+  investigator String
+  sortOrder    Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([sortOrder])
+}
+
+model NotablePublication {
+  id        String   @id @default(cuid())
+  title     String   @unique
+  authors   String
+  journal   String
+  year      Int
+  citations String?
+  doi       String?
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([year(sort: Desc), sortOrder])
+}
+
+model SiteSetting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}

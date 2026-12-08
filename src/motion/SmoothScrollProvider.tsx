@@ -33,14 +33,31 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
 
     lenisRef.current = lenis;
 
+    const syncScrollLock = () => {
+      if (document.body.dataset.scrollLocked === "true") {
+        lenis.stop();
+      } else {
+        lenis.start();
+      }
+    };
+
+    const observer = new MutationObserver(syncScrollLock);
+    observer.observe(document.body, {
+      attributes: true,
+      attributeFilter: ["data-scroll-locked"],
+    });
+    syncScrollLock();
+
+    let animFrameId = 0;
     function raf(time: number) {
       lenis.raf(time);
-      requestAnimationFrame(raf);
+      animFrameId = requestAnimationFrame(raf);
     }
 
-    const animFrameId = requestAnimationFrame(raf);
+    animFrameId = requestAnimationFrame(raf);
 
     return () => {
+      observer.disconnect();
       cancelAnimationFrame(animFrameId);
       lenis.destroy();
       lenisRef.current = null;

@@ -1,6 +1,8 @@
 import React from "react";
-import { ACADEMIC_PROGRAMS, CORE_COURSES } from "@/content/academics";
+import { getAcademicPrograms, getCourses } from "@/lib/cms";
 import { CheckCircle2 } from "lucide-react";
+
+export const revalidate = 60;
 import { Button } from "@/components/ui/Button";
 
 export const metadata = {
@@ -9,7 +11,12 @@ export const metadata = {
     "Explore undergraduate, postgraduate, and doctoral programs in Metallurgical & Materials Engineering at IIT Kharagpur, including curricula and course descriptions.",
 };
 
-export default function AcademicsPage() {
+export default async function AcademicsPage() {
+  const [academicPrograms, coreCourses] = await Promise.all([
+    getAcademicPrograms(),
+    getCourses(),
+  ]);
+
   return (
     <main className="theme-light bg-surface-base text-token-primary min-h-screen pt-28 sm:pt-36 pb-20">
       {/* Page Header */}
@@ -28,7 +35,7 @@ export default function AcademicsPage() {
       {/* Program Cards In Depth */}
       <section id="programs" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-20 sm:mb-28">
         <div className="space-y-12">
-          {ACADEMIC_PROGRAMS.map((program) => (
+          {academicPrograms.map((program) => (
             <div
               key={program.id}
               id={program.slug}
@@ -116,7 +123,7 @@ export default function AcademicsPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {CORE_COURSES.map((course) => (
+            {coreCourses.map((course) => (
               <div
                 key={course.code}
                 className="p-6 bg-white border border-token-subtle space-y-3 shadow-sm hover:border-token-accent transition-colors"
@@ -146,7 +153,7 @@ export default function AcademicsPage() {
 
       {/* Academic Resources */}
       <section id="resources" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-[#15212A] text-white p-8 sm:p-12 border border-white/10 flex flex-col md:flex-row items-center justify-between gap-8 shadow-xl">
+        <div className="theme-dark bg-[#15212A] text-white p-8 sm:p-12 border border-white/10 flex flex-col md:flex-row items-center justify-between gap-8 shadow-xl">
           <div>
             <h3 className="font-serif text-2xl sm:text-3xl font-normal text-white">
               Academic Resources & Downloads

@@ -1,7 +1,10 @@
 import React from "react";
 import Image from "next/image";
 import { Button } from "@/components/ui/Button";
+import { getAlumniStories, getSiteConfigSetting } from "@/lib/cms";
 import { CheckCircle2, Award, Compass } from "lucide-react";
+
+export const revalidate = 60;
 
 export const metadata = {
   title: "About the Department | History, Vision & Leadership",
@@ -9,7 +12,12 @@ export const metadata = {
     "Learn about the 70-year history of the Department of Metallurgical & Materials Engineering at IIT Kharagpur, our vision, mission, and administrative leadership.",
 };
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const [alumniStories, siteConfig] = await Promise.all([
+    getAlumniStories(),
+    getSiteConfigSetting(),
+  ]);
+
   return (
     <main className="theme-light bg-surface-base text-token-primary min-h-screen">
       {/* -----------------------------------------------------------------
@@ -33,7 +41,7 @@ export default function AboutPage() {
           {/* Hero Panoramic Image Frame */}
           <div className="relative aspect-[21/8] w-full overflow-hidden border border-token-subtle shadow-sm bg-black/5">
             <Image
-              src="/media/legacy-foundry.jpg"
+              src={siteConfig.legacyImage || "/media/legacy-foundry.jpg"}
               alt="Department heritage and foundry laboratory"
               fill
               priority
@@ -232,11 +240,72 @@ export default function AboutPage() {
       </section>
 
       {/* -----------------------------------------------------------------
-          SECTION 4: CALL TO ACTION (Dark Anchor)
+          SECTION 4: DISTINGUISHED ALUMNI IMPACT (Shade 1: Pure White Base)
+          ----------------------------------------------------------------- */}
+      {alumniStories.length > 0 && (
+        <section id="alumni" className="bg-surface-base py-16 sm:py-24 border-b border-token-subtle">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="mb-10 sm:mb-12">
+              <span className="font-mono text-xs font-bold text-token-accent uppercase tracking-widest block mb-2">
+                GLOBAL ALUMNI
+              </span>
+              <h2 className="font-serif text-3xl sm:text-4xl font-normal text-token-primary">
+                Distinguished Alumni Impact
+              </h2>
+              <p className="font-sans text-sm text-token-muted mt-2 font-normal">
+                Graduates leading global steel, aerospace, clean energy, and academic institutions.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {alumniStories.map((alum) => (
+                <div
+                  key={alum.id}
+                  className="bg-surface-elevated border border-token-subtle p-6 space-y-4 shadow-sm flex flex-col justify-between"
+                >
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-3">
+                      <div className="relative w-12 h-12 overflow-hidden border border-token-subtle bg-black/5 shrink-0">
+                        <Image
+                          src={alum.image}
+                          alt={alum.name}
+                          fill
+                          className="object-cover"
+                          sizes="48px"
+                        />
+                      </div>
+                      <div>
+                        <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-token-accent block">
+                          {alum.batch} · {alum.impactArea}
+                        </span>
+                        <h3 className="font-serif text-lg text-token-primary">
+                          {alum.name}
+                        </h3>
+                      </div>
+                    </div>
+                    <p className="text-xs font-semibold text-token-secondary">
+                      {alum.currentRole}, {alum.organization}
+                    </p>
+                    <blockquote className="text-xs sm:text-sm italic text-token-muted border-l-2 border-[var(--color-brand-copper)] pl-3 leading-relaxed">
+                      &ldquo;{alum.quote}&rdquo;
+                    </blockquote>
+                  </div>
+                  <p className="text-xs text-token-secondary leading-relaxed pt-2 border-t border-token-subtle">
+                    {alum.story}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* -----------------------------------------------------------------
+          SECTION 5: CALL TO ACTION (Dark Anchor)
           ----------------------------------------------------------------- */}
       <section className="bg-surface-base py-16 sm:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-[#15212A] text-white p-8 sm:p-12 border border-white/10 flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl">
+          <div className="theme-dark bg-[#15212A] text-white p-8 sm:p-12 border border-white/10 flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl">
             <div>
               <h3 className="font-serif text-2xl sm:text-3xl font-normal text-white">
                 Explore Our Research & Programs

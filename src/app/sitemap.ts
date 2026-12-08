@@ -1,8 +1,10 @@
 import { MetadataRoute } from "next";
 import { SITE_CONFIG } from "@/config/site";
-import { FACULTY_DATA } from "@/content/faculty";
+import { getFacultyMembers, getNewsItems } from "@/lib/cms";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const revalidate = 60;
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = SITE_CONFIG.url;
 
   const staticRoutes = [
@@ -21,13 +23,24 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: route === "" ? 1.0 : 0.8,
   }));
 
-  const facultyRoutes = FACULTY_DATA.map((member) => ({
+  const [faculty, news] = await Promise.all([
+    getFacultyMembers(),
+    getNewsItems(),
+  ]);
+
+  const facultyRoutes = faculty.map((member) => ({
     url: `${baseUrl}/people/${member.slug}`,
     lastModified: new Date(),
     changeFrequency: "monthly" as const,
     priority: 0.7,
   }));
 
-  return [...staticRoutes, ...facultyRoutes];
-}
+  const newsRoutes = news.map((item) => ({
+    url: `${baseUrl}/news/${item.slug}`,
+    lastModified: new Date(),
+    changeFrequency: "weekly" as const,
+    priority: 0.6,
+  }));
 
+  return [...staticRoutes, ...facultyRoutes, ...newsRoutes];
+}

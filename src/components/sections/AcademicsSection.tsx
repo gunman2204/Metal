@@ -4,9 +4,13 @@ import React from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { Reveal } from "@/motion/Reveal";
-import { ACADEMIC_PROGRAMS } from "@/content/academics";
+import type { AcademicProgram } from "@/types";
 
-export function AcademicsSection() {
+interface AcademicsSectionProps {
+  programs?: AcademicProgram[];
+}
+
+export function AcademicsSection({ programs = [] }: AcademicsSectionProps) {
   return (
     <section className="theme-light bg-surface-base text-token-primary py-20 sm:py-28 border-b border-token-subtle">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -25,7 +29,7 @@ export function AcademicsSection() {
 
         {/* Academic Degree Rows (Slide 8) */}
         <div className="border-t border-token-subtle divide-y divide-token-subtle">
-          {ACADEMIC_PROGRAMS.map((program, idx) => (
+          {programs.map((program, idx) => (
             <Reveal key={program.id} index={idx}>
               <Link
                 href={`/academics#${program.slug}`}

@@ -1,5 +1,8 @@
 import React from "react";
 import { PeopleSection } from "@/components/sections/PeopleSection";
+import { getFacultyMembers } from "@/lib/cms";
+
+export const revalidate = 60;
 
 export const metadata = {
   title: "People Directory | Faculty, Research Scholars & Staff",
@@ -7,7 +10,9 @@ export const metadata = {
     "Directory of faculty, doctoral researchers, and technical staff in the Department of Metallurgical & Materials Engineering at IIT Kharagpur.",
 };
 
-export default function PeoplePage() {
+export default async function PeoplePage() {
+  const members = await getFacultyMembers();
+
   return (
     <main className="theme-light bg-surface-base text-token-primary min-h-screen">
       {/* -----------------------------------------------------------------
@@ -30,7 +35,7 @@ export default function PeoplePage() {
       {/* -----------------------------------------------------------------
           DIRECTORY CONTROLS & GRID (Shade 2: Contrasting Slate Band)
           ----------------------------------------------------------------- */}
-      <PeopleSection isFullPage={true} />
+      <PeopleSection isFullPage={true} members={members} />
     </main>
   );
 }

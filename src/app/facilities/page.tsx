@@ -1,7 +1,9 @@
 import React from "react";
 import Image from "next/image";
-import { FACILITIES_DATA } from "@/content/facilities";
+import { getFacilities, getMediaItems } from "@/lib/cms";
 import { VideoModal } from "@/components/media/VideoModal";
+
+export const revalidate = 60;
 import { CheckCircle2, MapPin, User, Calendar } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 
@@ -11,7 +13,14 @@ export const metadata = {
     "Explore advanced research facilities at IIT Kharagpur MME: Field Emission TEM, FEG-SEM EBSD, Gleeble 3800 simulator, laser additive manufacturing, and high-performance computation.",
 };
 
-export default function FacilitiesPage() {
+export default async function FacilitiesPage() {
+  const [facilities, mediaItems] = await Promise.all([
+    getFacilities(),
+    getMediaItems(),
+  ]);
+  const tourMedia =
+    mediaItems.find((m) => m.category === "tour") ?? mediaItems[0];
+
   return (
     <main className="theme-light bg-surface-base text-token-primary min-h-screen pt-28 sm:pt-36 pb-20">
       {/* Page Header */}
@@ -40,10 +49,20 @@ export default function FacilitiesPage() {
           </div>
 
           <VideoModal
-            title="Inside MME Laboratories: High-Resolution Imaging & Thermo-Mechanical Testing"
-            poster="/media/facilities-advanced.jpg"
-            youtubeId="vBfnZ4s99Kk"
-            caption="Detailed walkthrough of the FEG-TEM, FEG-SEM, Gleeble 3800 simulator, and additive synthesis workstations."
+            title={
+              tourMedia?.title ??
+              "Inside MME Laboratories: High-Resolution Imaging & Thermo-Mechanical Testing"
+            }
+            poster={
+              tourMedia?.poster ??
+              tourMedia?.src ??
+              "/media/facilities-advanced.jpg"
+            }
+            youtubeId={tourMedia?.youtubeId ?? "vBfnZ4s99Kk"}
+            caption={
+              tourMedia?.caption ??
+              "Detailed walkthrough of the FEG-TEM, FEG-SEM, Gleeble 3800 simulator, and additive synthesis workstations."
+            }
             className="shadow-xl"
           />
         </div>
@@ -52,7 +71,7 @@ export default function FacilitiesPage() {
       {/* Facilities Directory */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-20 sm:mb-28">
         <div className="space-y-16">
-          {FACILITIES_DATA.map((facility) => (
+          {facilities.map((facility) => (
             <div
               key={facility.id}
               id={facility.slug}
@@ -125,7 +144,7 @@ export default function FacilitiesPage() {
 
       {/* Equipment Booking & External Access Policy */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-[#15212A] text-white p-8 sm:p-12 border border-white/10 flex flex-col md:flex-row items-center justify-between gap-8 shadow-xl">
+        <div className="theme-dark bg-[#15212A] text-white p-8 sm:p-12 border border-white/10 flex flex-col md:flex-row items-center justify-between gap-8 shadow-xl">
           <div>
             <h3 className="font-serif text-2xl sm:text-3xl font-normal text-white">
               Equipment Booking & External Usage

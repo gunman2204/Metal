@@ -1,8 +1,11 @@
 import React from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { NEWS_DATA } from "@/content/news";
+import { getNewsItemBySlug, getNewsItems } from "@/lib/cms";
 import { Calendar, User, MapPin, ArrowLeft, Tag } from "lucide-react";
+
+export const revalidate = 60;
 import { Button } from "@/components/ui/Button";
 
 interface NewsArticlePageProps {
@@ -12,14 +15,15 @@ interface NewsArticlePageProps {
 }
 
 export async function generateStaticParams() {
-  return NEWS_DATA.map((item) => ({
+  const items = await getNewsItems();
+  return items.map((item) => ({
     slug: item.slug,
   }));
 }
 
 export async function generateMetadata({ params }: NewsArticlePageProps) {
   const { slug } = await params;
-  const item = NEWS_DATA.find((n) => n.slug === slug);
+  const item = await getNewsItemBySlug(slug);
 
   if (!item) {
     return {
@@ -35,14 +39,17 @@ export async function generateMetadata({ params }: NewsArticlePageProps) {
 
 export default async function NewsArticlePage({ params }: NewsArticlePageProps) {
   const { slug } = await params;
-  const item = NEWS_DATA.find((n) => n.slug === slug);
+  const [item, allNews] = await Promise.all([
+    getNewsItemBySlug(slug),
+    getNewsItems(),
+  ]);
 
   if (!item) {
     notFound();
   }
 
   // Related articles (excluding current)
-  const relatedItems = NEWS_DATA.filter((n) => n.slug !== slug).slice(0, 3);
+  const relatedItems = allNews.filter((n) => n.slug !== slug).slice(0, 3);
 
   const getBadgeClass = (type: string) => {
     switch (type) {
@@ -99,6 +106,18 @@ export default async function NewsArticlePage({ params }: NewsArticlePageProps) 
           <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl font-normal tracking-tight text-token-primary leading-[1.18]">
             {item.title}
           </h1>
+
+          {item.coverImage && (
+            <div className="relative aspect-[16/9] w-full overflow-hidden border border-token-subtle bg-surface-sunken">
+              <Image
+                src={item.coverImage}
+                alt={item.title}
+                fill
+                className="object-cover"
+                sizes="(max-width: 896px) 100vw, 896px"
+              />
+            </div>
+          )}
 
           {/* Author/Speaker & Location Meta */}
           {(item.speakerOrAuthor || item.location) && (

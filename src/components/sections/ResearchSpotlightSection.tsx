@@ -6,7 +6,13 @@ import { Reveal } from "@/motion/Reveal";
 import { Spotlight } from "@/motion/Spotlight";
 import { Button } from "@/components/ui/Button";
 
-export function ResearchSpotlightSection() {
+interface ResearchSpotlightSectionProps {
+  spotlightImage?: string;
+}
+
+export function ResearchSpotlightSection({
+  spotlightImage = "/media/research-spotlight.jpg",
+}: ResearchSpotlightSectionProps) {
   return (
     <section className="theme-dark bg-[#0B141B] text-white py-20 sm:py-28 border-b border-white/10 relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -47,7 +53,7 @@ export function ResearchSpotlightSection() {
             <Spotlight className="group relative border border-white/15 bg-[#15212A] overflow-hidden shadow-2xl">
               <div className="relative aspect-[16/10] sm:aspect-[16/9] w-full overflow-hidden">
                 <Image
-                  src="/media/research-spotlight.jpg"
+                  src={spotlightImage || "/media/research-spotlight.jpg"}
                   alt="High-resolution scanning electron micrograph of metallic microstructure"
                   fill
                   className="object-cover transition-transform duration-1000 ease-out group-hover:scale-105"

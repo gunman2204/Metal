@@ -5,6 +5,7 @@ import { SmoothScrollProvider } from "@/motion/SmoothScrollProvider";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { SITE_CONFIG } from "@/config/site";
+import { getSiteConfigSetting } from "@/lib/cms";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -59,18 +60,20 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const siteConfig = await getSiteConfigSetting();
+
   return (
     <html lang="en" className={inter.variable}>
       <body className="antialiased min-h-screen flex flex-col justify-between selection:bg-[var(--color-brand-copper)] selection:text-white">
         <SmoothScrollProvider>
           <Header />
           <div className="flex-1 w-full">{children}</div>
-          <Footer />
+          <Footer siteConfig={siteConfig} />
         </SmoothScrollProvider>
       </body>
     </html>

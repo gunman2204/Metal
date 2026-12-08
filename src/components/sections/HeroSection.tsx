@@ -8,7 +8,15 @@ import { MaskedHeadline } from "@/motion/MaskedHeadline";
 import { ParallaxMedia } from "@/motion/ParallaxMedia";
 import { Button } from "@/components/ui/Button";
 
-export function HeroSection() {
+interface HeroSectionProps {
+  heroImage?: string;
+  heroSubtitle?: string;
+}
+
+export function HeroSection({
+  heroImage = "/media/hero-molten.jpg",
+  heroSubtitle,
+}: HeroSectionProps) {
   const shouldReduceMotion = useReducedMotion();
 
   return (
@@ -26,7 +34,7 @@ export function HeroSection() {
             className="relative w-full h-[120%] -top-[10%]"
           >
             <Image
-              src="/media/hero-molten.jpg"
+              src={heroImage || "/media/hero-molten.jpg"}
               alt="Molten metal pouring in metallurgical research foundry"
               fill
               priority
@@ -87,7 +95,7 @@ export function HeroSection() {
               Research. Education. Discovery.
               <br />
               <span className="text-white/70">
-                Department of Metallurgical & Materials Engineering.
+                {heroSubtitle || "Department of Metallurgical & Materials Engineering."}
               </span>
             </p>
           </motion.div>

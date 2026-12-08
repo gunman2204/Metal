@@ -7,6 +7,20 @@ import { Search, X, ArrowUpRight, Command, FileText } from "lucide-react";
 import { searchStaticIndex, SearchResultItem } from "@/lib/search/search-index";
 import { EASE, MOTION } from "@/motion/tokens";
 
+function filterLiveItems(items: SearchResultItem[], query: string): SearchResultItem[] {
+  const q = query.trim().toLowerCase();
+  if (!q) return [];
+  return items
+    .filter(
+      (item) =>
+        item.title.toLowerCase().includes(q) ||
+        item.description.toLowerCase().includes(q) ||
+        item.category.toLowerCase().includes(q) ||
+        (item.tags && item.tags.some((t) => t.toLowerCase().includes(q)))
+    )
+    .slice(0, 12);
+}
+
 interface SearchDialogProps {
   isOpen: boolean;
   onClose: () => void;
@@ -15,13 +29,14 @@ interface SearchDialogProps {
 export function SearchDialog({ isOpen, onClose }: SearchDialogProps) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResultItem[]>([]);
+  const [liveItems, setLiveItems] = useState<SearchResultItem[] | null>(null);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [, startTransition] = useTransition();
   const inputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
   const shouldReduceMotion = useReducedMotion();
 
-  // Focus input on open
+  // Focus input and refresh live search index on open
   useEffect(() => {
     if (isOpen) {
       setTimeout(() => {
@@ -30,6 +45,15 @@ export function SearchDialog({ isOpen, onClose }: SearchDialogProps) {
       setQuery("");
       setResults([]);
       setSelectedIndex(0);
+
+      fetch("/api/search")
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data: { ok?: boolean; items?: SearchResultItem[] } | null) => {
+          if (data?.ok && Array.isArray(data.items)) {
+            setLiveItems(data.items);
+          }
+        })
+        .catch(() => {});
     }
   }, [isOpen]);
 
@@ -63,7 +87,9 @@ export function SearchDialog({ isOpen, onClose }: SearchDialogProps) {
     const val = e.target.value;
     setQuery(val);
     startTransition(() => {
-      const hits = searchStaticIndex(val);
+      const hits = liveItems
+        ? filterLiveItems(liveItems, val)
+        : searchStaticIndex(val);
       setResults(hits);
       setSelectedIndex(0);
     });

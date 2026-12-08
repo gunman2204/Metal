@@ -1,7 +1,13 @@
 import React from "react";
 import Image from "next/image";
-import { RESEARCH_PILLARS, SPONSORED_PROJECTS, NOTABLE_PUBLICATIONS } from "@/content/research";
+import {
+  getNotablePublications,
+  getResearchAreas,
+  getSponsoredProjects,
+} from "@/lib/cms";
 import { CheckCircle2 } from "lucide-react";
+
+export const revalidate = 60;
 import { Button } from "@/components/ui/Button";
 
 export const metadata = {
@@ -10,7 +16,14 @@ export const metadata = {
     "Explore cutting-edge research in physical metallurgy, energy storage materials, additive manufacturing, and sponsored industrial projects at IIT Kharagpur.",
 };
 
-export default function ResearchPage() {
+export default async function ResearchPage() {
+  const [researchPillars, sponsoredProjects, notablePublications] =
+    await Promise.all([
+      getResearchAreas(),
+      getSponsoredProjects(),
+      getNotablePublications(),
+    ]);
+
   return (
     <main className="theme-light bg-surface-base text-token-primary min-h-screen pt-28 sm:pt-36 pb-20">
       {/* Page Header */}
@@ -29,7 +42,7 @@ export default function ResearchPage() {
       {/* Research Pillars In Depth */}
       <section id="pillars" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-20 sm:mb-28">
         <div className="space-y-16">
-          {RESEARCH_PILLARS.map((pillar) => (
+          {researchPillars.map((pillar) => (
             <div
               key={pillar.id}
               id={pillar.slug}
@@ -115,9 +128,9 @@ export default function ResearchPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {SPONSORED_PROJECTS.map((proj, idx) => (
+            {sponsoredProjects.map((proj) => (
               <div
-                key={idx}
+                key={proj.id}
                 className="p-6 sm:p-8 bg-surface-base border border-token-subtle space-y-4 shadow-sm hover:border-token-accent transition-colors"
               >
                 <div className="flex items-center justify-between">
@@ -162,8 +175,8 @@ export default function ResearchPage() {
         </div>
 
         <div className="bg-surface-elevated border border-token-subtle divide-y divide-token-subtle shadow-sm">
-          {NOTABLE_PUBLICATIONS.map((pub, idx) => (
-            <div key={idx} className="p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          {notablePublications.map((pub) => (
+            <div key={pub.id} className="p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div className="space-y-1">
                 <h3 className="font-sans text-base sm:text-lg font-bold text-token-primary">
                   {pub.title}
@@ -172,11 +185,13 @@ export default function ResearchPage() {
                   Authors: {pub.authors} · Journal: <span className="italic">{pub.journal}</span> ({pub.year})
                 </p>
               </div>
-              <div className="shrink-0 flex items-center gap-3">
-                <span className="px-3 py-1 bg-surface-sunken border border-token-subtle font-mono text-xs text-token-accent">
-                  {pub.citations} Citations
-                </span>
-              </div>
+              {pub.citations && (
+                <div className="shrink-0 flex items-center gap-3">
+                  <span className="px-3 py-1 bg-surface-sunken border border-token-subtle font-mono text-xs text-token-accent">
+                    {pub.citations} Citations
+                  </span>
+                </div>
+              )}
             </div>
           ))}
         </div>
@@ -184,7 +199,7 @@ export default function ResearchPage() {
 
       {/* Industrial Collaborations */}
       <section id="collaborations" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-[#15212A] text-white p-8 sm:p-12 border border-white/10 shadow-xl">
+        <div className="theme-dark bg-[#15212A] text-white p-8 sm:p-12 border border-white/10 shadow-xl">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
             <div>
               <span className="font-sans text-xs font-bold uppercase tracking-[0.2em] text-[var(--color-brand-amber)] block mb-2">

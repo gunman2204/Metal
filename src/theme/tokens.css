@@ -151,45 +151,47 @@
   box-shadow: var(--color-header-shadow);
 }
 
-/* Semantic utility classes */
-.bg-surface-base {
-  background-color: var(--color-surface-base);
-}
+/* Semantic utility classes inside @layer utilities so explicit Tailwind overrides (e.g. text-white) win */
+@layer utilities {
+  .bg-surface-base {
+    background-color: var(--color-surface-base);
+  }
 
-.bg-surface-elevated {
-  background-color: var(--color-surface-elevated);
-}
+  .bg-surface-elevated {
+    background-color: var(--color-surface-elevated);
+  }
 
-.bg-surface-sunken {
-  background-color: var(--color-surface-sunken);
-}
+  .bg-surface-sunken {
+    background-color: var(--color-surface-sunken);
+  }
 
-.text-token-primary {
-  color: var(--color-text-primary);
-}
+  .text-token-primary {
+    color: var(--color-text-primary);
+  }
 
-.text-token-secondary {
-  color: var(--color-text-secondary);
-}
+  .text-token-secondary {
+    color: var(--color-text-secondary);
+  }
 
-.text-token-muted {
-  color: var(--color-text-muted);
-}
+  .text-token-muted {
+    color: var(--color-text-muted);
+  }
 
-.text-token-accent {
-  color: var(--color-text-accent);
-}
+  .text-token-accent {
+    color: var(--color-text-accent);
+  }
 
-.border-token-subtle {
-  border-color: var(--color-border-subtle);
-}
+  .border-token-subtle {
+    border-color: var(--color-border-subtle);
+  }
 
-.border-token-bold {
-  border-color: var(--color-border-bold);
-}
+  .border-token-bold {
+    border-color: var(--color-border-bold);
+  }
 
-.border-token-focus {
-  border-color: var(--color-border-focus);
+  .border-token-focus {
+    border-color: var(--color-border-focus);
+  }
 }
 
 .focus-ring {

@@ -5,8 +5,13 @@ import Link from "next/link";
 import { ArrowUp, ExternalLink, Mail, Phone, MapPin } from "lucide-react";
 import { FOOTER_GROUPS } from "@/config/footer";
 import { SITE_CONFIG } from "@/config/site";
+import type { SiteConfigData } from "@/types";
 
-export function Footer() {
+interface FooterProps {
+  siteConfig?: SiteConfigData;
+}
+
+export function Footer({ siteConfig }: FooterProps) {
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -84,7 +89,7 @@ export function Footer() {
         <div className="pt-10 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 text-xs text-token-muted">
           <div className="space-y-2">
             <p className="font-bold text-token-primary text-sm uppercase tracking-wider">
-              {SITE_CONFIG.name}
+              {siteConfig?.name ?? SITE_CONFIG.name}
             </p>
             <div className="flex flex-wrap items-center gap-y-2 gap-x-6 text-token-muted">
               <span className="flex items-center gap-1.5">
@@ -93,11 +98,11 @@ export function Footer() {
               </span>
               <span className="flex items-center gap-1.5">
                 <Phone className="w-3.5 h-3.5 text-token-accent shrink-0" />
-                {SITE_CONFIG.contact.phone}
+                {siteConfig?.phone ?? SITE_CONFIG.contact.phone}
               </span>
               <span className="flex items-center gap-1.5">
                 <Mail className="w-3.5 h-3.5 text-token-accent shrink-0" />
-                {SITE_CONFIG.contact.email}
+                {siteConfig?.email ?? SITE_CONFIG.contact.email}
               </span>
             </div>
           </div>

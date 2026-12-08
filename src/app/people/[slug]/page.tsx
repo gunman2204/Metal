@@ -3,8 +3,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Mail, Phone, MapPin, BookOpen, FlaskConical, GraduationCap } from "lucide-react";
-import { FACULTY_DATA } from "@/content/faculty";
+import { getFacultyMemberBySlug, getFacultyMembers } from "@/lib/cms";
 import { Button } from "@/components/ui/Button";
+
+export const revalidate = 60;
 
 interface PageProps {
   params: Promise<{
@@ -13,14 +15,15 @@ interface PageProps {
 }
 
 export async function generateStaticParams() {
-  return FACULTY_DATA.map((member) => ({
+  const members = await getFacultyMembers();
+  return members.map((member) => ({
     slug: member.slug,
   }));
 }
 
 export async function generateMetadata({ params }: PageProps) {
   const { slug } = await params;
-  const member = FACULTY_DATA.find((m) => m.slug === slug);
+  const member = await getFacultyMemberBySlug(slug);
   if (!member) return { title: "Person Not Found" };
 
   return {
@@ -31,7 +34,7 @@ export async function generateMetadata({ params }: PageProps) {
 
 export default async function FacultyProfilePage({ params }: PageProps) {
   const { slug } = await params;
-  const member = FACULTY_DATA.find((m) => m.slug === slug);
+  const member = await getFacultyMemberBySlug(slug);
 
   if (!member) {
     notFound();

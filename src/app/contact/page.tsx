@@ -1,6 +1,10 @@
 import React from "react";
 import { SITE_CONFIG } from "@/config/site";
+import { getSiteConfigSetting } from "@/lib/cms";
+import { ContactInquiryForm } from "@/components/contact/ContactInquiryForm";
 import { MapPin, Phone, Mail, Train, Plane, Car, ExternalLink } from "lucide-react";
+
+export const revalidate = 60;
 
 export const metadata = {
   title: "Contact Us & Directions | MME IIT Kharagpur",
@@ -8,7 +12,9 @@ export const metadata = {
     "Official contact information, physical location, campus directions, and communication channels for the Department of Metallurgical & Materials Engineering, IIT Kharagpur.",
 };
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const siteSettings = await getSiteConfigSetting();
+
   return (
     <main className="theme-light bg-surface-base text-token-primary min-h-screen pt-28 sm:pt-36 pb-20">
       {/* Page Header */}
@@ -59,8 +65,8 @@ export default function ContactPage() {
                   <Mail className="w-4 h-4 text-token-accent shrink-0" />
                   <div>
                     <span className="block text-token-muted text-[11px]">Department Office:</span>
-                    <a href={`mailto:${SITE_CONFIG.contact.email}`} className="text-token-primary font-medium hover:underline">
-                      {SITE_CONFIG.contact.email}
+                    <a href={`mailto:${siteSettings.email}`} className="text-token-primary font-medium hover:underline">
+                      {siteSettings.email}
                     </a>
                   </div>
                 </div>
@@ -69,8 +75,8 @@ export default function ContactPage() {
                   <Mail className="w-4 h-4 text-token-accent shrink-0" />
                   <div>
                     <span className="block text-token-muted text-[11px]">Head of Department:</span>
-                    <a href={`mailto:${SITE_CONFIG.contact.hodEmail}`} className="text-token-primary font-medium hover:underline">
-                      {SITE_CONFIG.contact.hodEmail}
+                    <a href={`mailto:${siteSettings.hodEmail}`} className="text-token-primary font-medium hover:underline">
+                      {siteSettings.hodEmail}
                     </a>
                   </div>
                 </div>
@@ -80,7 +86,7 @@ export default function ContactPage() {
                   <div>
                     <span className="block text-token-muted text-[11px]">Telephone / PBX:</span>
                     <span className="text-token-primary font-medium">
-                      {SITE_CONFIG.contact.phone}
+                      {siteSettings.phone}
                     </span>
                   </div>
                 </div>
@@ -197,6 +203,10 @@ export default function ContactPage() {
               </p>
             </div>
           </div>
+        </div>
+
+        <div className="mt-12">
+          <ContactInquiryForm />
         </div>
       </div>
     </main>

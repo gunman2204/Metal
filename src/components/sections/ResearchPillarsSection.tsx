@@ -5,9 +5,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { Reveal } from "@/motion/Reveal";
-import { RESEARCH_PILLARS } from "@/content/research";
+import type { ResearchArea } from "@/types";
 
-export function ResearchPillarsSection() {
+interface ResearchPillarsSectionProps {
+  pillars?: ResearchArea[];
+}
+
+export function ResearchPillarsSection({
+  pillars = [],
+}: ResearchPillarsSectionProps) {
   return (
     <section className="theme-dark bg-[#0B141B] text-white py-20 sm:py-28 border-b border-white/10 relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -42,7 +48,7 @@ export function ResearchPillarsSection() {
 
         {/* 3 Research Pillars Horizontal Grid (Slide 6) */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {RESEARCH_PILLARS.map((pillar, idx) => (
+          {pillars.map((pillar, idx) => (
             <Reveal
               key={pillar.id}
               index={idx}

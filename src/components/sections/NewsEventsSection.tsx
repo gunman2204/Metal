@@ -4,9 +4,13 @@ import React from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { Reveal } from "@/motion/Reveal";
-import { NEWS_DATA } from "@/content/news";
+import type { NewsItem } from "@/types";
 
-export function NewsEventsSection() {
+interface NewsEventsSectionProps {
+  items?: NewsItem[];
+}
+
+export function NewsEventsSection({ items = [] }: NewsEventsSectionProps) {
   const getBadgeClass = (type: string) => {
     switch (type) {
       case "NEWS":
@@ -38,7 +42,7 @@ export function NewsEventsSection() {
 
         {/* Editorial Rows with Perfectly Aligned Content & Eyebrow Metadata */}
         <div className="border-t border-token-subtle divide-y divide-token-subtle">
-          {NEWS_DATA.slice(0, 4).map((item, idx) => (
+          {items.slice(0, 4).map((item, idx) => (
             <Reveal key={item.id} index={idx}>
               <Link
                 href={`/news/${item.slug}`}

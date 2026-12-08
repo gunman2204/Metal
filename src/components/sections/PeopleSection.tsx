@@ -5,17 +5,21 @@ import Image from "next/image";
 import Link from "next/link";
 import { Search, ArrowRight } from "lucide-react";
 import { Reveal } from "@/motion/Reveal";
-import { FACULTY_DATA } from "@/content/faculty";
+import type { FacultyMember } from "@/types";
 
 interface PeopleSectionProps {
   isFullPage?: boolean;
+  members?: FacultyMember[];
 }
 
-export function PeopleSection({ isFullPage = false }: PeopleSectionProps) {
+export function PeopleSection({
+  isFullPage = false,
+  members = [],
+}: PeopleSectionProps) {
   const [activeTab, setActiveTab] = useState<"all" | "faculty" | "scholar" | "staff">("all");
   const [searchTerm, setSearchTerm] = useState("");
 
-  const filteredMembers = FACULTY_DATA.filter((m) => {
+  const filteredMembers = members.filter((m) => {
     const matchesTab = activeTab === "all" || m.role === activeTab;
     const matchesSearch =
       m.name.toLowerCase().includes(searchTerm.toLowerCase()) ||

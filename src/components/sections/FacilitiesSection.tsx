@@ -6,7 +6,13 @@ import { Reveal } from "@/motion/Reveal";
 import { ParallaxMedia } from "@/motion/ParallaxMedia";
 import { Button } from "@/components/ui/Button";
 
-export function FacilitiesSection() {
+interface FacilitiesSectionProps {
+  bannerImage?: string;
+}
+
+export function FacilitiesSection({
+  bannerImage = "/media/facilities-advanced.jpg",
+}: FacilitiesSectionProps) {
   return (
     <section className="relative min-h-[80vh] flex flex-col justify-between theme-dark bg-[#0B141B] text-white py-20 sm:py-28 overflow-hidden border-b border-white/10">
       {/* Background Photographic Layer with Parallax */}
@@ -14,7 +20,7 @@ export function FacilitiesSection() {
         <ParallaxMedia className="w-full h-full">
           <div className="relative w-full h-[120%] -top-[10%]">
             <Image
-              src="/media/facilities-advanced.jpg"
+              src={bannerImage || "/media/facilities-advanced.jpg"}
               alt="Advanced materials characterization and testing facility"
               fill
               className="object-cover object-center opacity-65 contrast-110"

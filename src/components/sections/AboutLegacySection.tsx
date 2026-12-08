@@ -5,7 +5,13 @@ import Image from "next/image";
 import { Reveal } from "@/motion/Reveal";
 import { Button } from "@/components/ui/Button";
 
-export function AboutLegacySection() {
+interface AboutLegacySectionProps {
+  legacyImage?: string;
+}
+
+export function AboutLegacySection({
+  legacyImage = "/media/legacy-foundry.jpg",
+}: AboutLegacySectionProps) {
   return (
     <section className="theme-light bg-surface-base text-token-primary py-20 sm:py-28 border-b border-token-subtle">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -49,7 +55,7 @@ export function AboutLegacySection() {
             <div className="relative border border-token-subtle bg-surface-elevated p-2 shadow-md group">
               <div className="relative aspect-[4/3] w-full overflow-hidden bg-black/5">
                 <Image
-                  src="/media/legacy-foundry.jpg"
+                  src={legacyImage || "/media/legacy-foundry.jpg"}
                   alt="Historic metallurgical foundry and casting furnace"
                   fill
                   className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"

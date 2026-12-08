@@ -4,8 +4,15 @@ import React from "react";
 import { ArrowUpRight } from "lucide-react";
 import { Reveal } from "@/motion/Reveal";
 import { VideoModal } from "@/components/media/VideoModal";
+import type { MediaItem } from "@/types";
 
-export function VideoMediaSection() {
+interface VideoMediaSectionProps {
+  mediaItems?: MediaItem[];
+}
+
+export function VideoMediaSection({ mediaItems = [] }: VideoMediaSectionProps) {
+  const primary = mediaItems[0];
+  const secondary = mediaItems.slice(1, 3);
   return (
     <section className="theme-light bg-surface-base text-token-primary py-20 sm:py-28 border-b border-token-subtle">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -27,10 +34,13 @@ export function VideoMediaSection() {
           {/* Main Large Video Player (8 cols) */}
           <Reveal className="lg:col-span-8">
             <VideoModal
-              title="Department Lab Tour"
-              poster="/media/lab-tour.jpg"
-              youtubeId="vBfnZ4s99Kk"
-              caption="Walk through the advanced characterization laboratories, high-temperature synthesis units, and cleanrooms."
+              title={primary?.title ?? "Department Lab Tour"}
+              poster={primary?.poster ?? primary?.src ?? "/media/lab-tour.jpg"}
+              youtubeId={primary?.youtubeId ?? "vBfnZ4s99Kk"}
+              caption={
+                primary?.caption ??
+                "Walk through the advanced characterization laboratories, high-temperature synthesis units, and cleanrooms."
+              }
               className="border border-token-subtle shadow-md"
             />
           </Reveal>
@@ -39,22 +49,25 @@ export function VideoMediaSection() {
           <div className="lg:col-span-4 space-y-6">
             <Reveal delay={0.1}>
               <a
-                href="https://www.youtube.com/watch?v=vBfnZ4s99Kk"
+                href={`https://www.youtube.com/watch?v=${
+                  secondary[0]?.youtubeId ?? "vBfnZ4s99Kk"
+                }`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="group block p-6 sm:p-7 bg-surface-elevated border border-token-subtle hover:border-token-accent transition-all duration-300 focus-ring shadow-sm"
               >
                 <div className="flex items-center justify-between mb-2">
                   <span className="font-sans text-xs font-bold uppercase tracking-[0.16em] text-token-accent">
-                    CAMPUS TOUR
+                    {secondary[0]?.category?.toUpperCase() ?? "CAMPUS TOUR"}
                   </span>
                   <ArrowUpRight className="w-4 h-4 text-token-muted group-hover:text-token-accent transition-colors" />
                 </div>
                 <h3 className="font-sans text-base sm:text-lg font-bold text-token-primary group-hover:text-token-accent transition-colors">
-                  Watch the IIT KGP Campus Tour
+                  {secondary[0]?.title ?? "Watch the IIT KGP Campus Tour"}
                 </h3>
                 <p className="font-sans text-xs sm:text-sm text-token-muted mt-2 leading-relaxed">
-                  Experience the historic 2,100-acre green campus, iconic Nehru Museum, and student tech culture.
+                  {secondary[0]?.caption ??
+                    "Experience the historic 2,100-acre green campus, iconic Nehru Museum, and student tech culture."}
                 </p>
               </a>
             </Reveal>
@@ -62,13 +75,15 @@ export function VideoMediaSection() {
             <Reveal delay={0.2}>
               <div className="p-6 sm:p-7 bg-surface-elevated border border-token-subtle space-y-2 shadow-sm">
                 <span className="font-sans text-xs font-bold uppercase tracking-[0.16em] text-token-accent block">
-                  RESEARCH DEMONSTRATION
+                  {secondary[1]?.category?.toUpperCase() ?? "RESEARCH DEMONSTRATION"}
                 </span>
                 <h3 className="font-sans text-base sm:text-lg font-bold text-token-primary">
-                  In-Situ Thermo-Mechanical Simulation
+                  {secondary[1]?.title ??
+                    "In-Situ Thermo-Mechanical Simulation"}
                 </h3>
                 <p className="font-sans text-xs sm:text-sm text-token-muted leading-relaxed">
-                  Real-time recording of dynamic recrystallization and rapid thermal cycling on the Gleeble 3800.
+                  {secondary[1]?.caption ??
+                    "Real-time recording of dynamic recrystallization and rapid thermal cycling on the Gleeble 3800."}
                 </p>
                 <span className="inline-block text-[11px] font-mono uppercase tracking-wider text-token-accent pt-2">
                   Archived Technical Reel
