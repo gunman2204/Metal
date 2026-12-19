@@ -642,8 +642,8 @@ export async function getHomepageSectionsSetting(): Promise<
       return HOMEPAGE_SECTIONS;
     }
     const stored = row.value as unknown as HomepageSectionConfig[];
-    const hasNewLayout = stored.some((s) => s.type === "about-news");
-    if (!hasNewLayout) {
+    const hasHighlightsLayout = stored.some((s) => s.type === "highlights");
+    if (!hasHighlightsLayout) {
       return HOMEPAGE_SECTIONS;
     }
     return stored;

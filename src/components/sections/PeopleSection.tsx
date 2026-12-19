@@ -1,11 +1,14 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Search, ArrowRight, Users } from "lucide-react";
 import { Reveal } from "@/motion/Reveal";
+import { PaginationControls } from "@/components/ui/PaginationControls";
 import type { FacultyMember, PublicScholarItem } from "@/types";
+
+const PEOPLE_PAGE_SIZE = 12;
 
 interface PeopleSectionProps {
   isFullPage?: boolean;
@@ -37,6 +40,8 @@ export function PeopleSection({
   >("all");
   const [searchTerm, setSearchTerm] = useState("");
   const [advisorFilter, setAdvisorFilter] = useState("ALL");
+  const [currentPage, setCurrentPage] = useState(1);
+  const topRef = useRef<HTMLElement>(null);
 
   const facultyAdvisors = useMemo(
     () => members.filter((m) => m.role === "faculty"),
@@ -113,10 +118,25 @@ export function PeopleSection({
     });
   }, [unifiedCards, activeTab, searchTerm, advisorFilter]);
 
-  const displayedCards = isFullPage ? filteredCards : filteredCards.slice(0, 8);
+  const roleCounts = useMemo(
+    () => ({
+      all: unifiedCards.length,
+      faculty: unifiedCards.filter((c) => c.role === "faculty").length,
+      scholar: unifiedCards.filter((c) => c.role === "scholar").length,
+      staff: unifiedCards.filter((c) => c.role === "staff").length,
+    }),
+    [unifiedCards]
+  );
+
+  const displayedCards = useMemo(() => {
+    if (!isFullPage) return filteredCards.slice(0, 8);
+    const start = (currentPage - 1) * PEOPLE_PAGE_SIZE;
+    return filteredCards.slice(start, start + PEOPLE_PAGE_SIZE);
+  }, [isFullPage, filteredCards, currentPage]);
 
   return (
     <section
+      ref={topRef}
       className={`theme-light text-token-primary ${
         isFullPage
           ? "bg-surface-sunken border-t border-token-subtle py-12 sm:py-16 min-h-[600px]"
@@ -138,16 +158,23 @@ export function PeopleSection({
           </Reveal>
         )}
 
-        <Reveal delay={0.05} className="space-y-4 mb-8 sm:mb-10">
-          <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center">
-            <div className="relative flex-1 max-w-2xl">
-              <Search className="w-5 h-5 text-token-accent absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+        {/* Symmetrical Toolbar Card: Search + Advisor Dropdown + Role Tabs */}
+        <Reveal
+          delay={0.05}
+          className="bg-white border border-slate-300 p-4 shadow-xs space-y-3 mb-8"
+        >
+          <div className="flex flex-col md:flex-row gap-3 items-stretch">
+            <div className="relative flex-1">
+              <Search className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                onChange={(e) => {
+                  setSearchTerm(e.target.value);
+                  setCurrentPage(1);
+                }}
                 placeholder="Search faculty or scholars by name, advisor, or research area..."
-                className="w-full pl-12 pr-4 py-3 bg-white border border-token-subtle text-token-primary placeholder:text-token-muted text-sm sm:text-base focus-ring transition-colors shadow-sm"
+                className="w-full h-11 pl-10 pr-4 bg-slate-50 border border-slate-300 text-slate-900 placeholder:text-slate-500 text-sm focus:bg-white focus:border-slate-900 focus:outline-none transition-colors"
               />
             </div>
 
@@ -156,9 +183,12 @@ export function PeopleSection({
               scholars.length > 0 && (
                 <select
                   value={advisorFilter}
-                  onChange={(e) => setAdvisorFilter(e.target.value)}
+                  onChange={(e) => {
+                    setAdvisorFilter(e.target.value);
+                    setCurrentPage(1);
+                  }}
                   aria-label="Filter scholars by faculty advisor"
-                  className="px-3 py-3 bg-white border border-token-subtle text-xs sm:text-sm text-token-primary shadow-sm"
+                  className="h-11 md:w-72 px-3 bg-slate-50 border border-slate-300 text-sm text-slate-800 focus:bg-white focus:border-slate-900 focus:outline-none transition-colors"
                 >
                   <option value="ALL">All Advisors (Scholars)</option>
                   {facultyAdvisors.map((f) => (
@@ -170,23 +200,40 @@ export function PeopleSection({
               )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 pt-2 border-b border-token-subtle pb-3">
+          <div className="flex flex-wrap items-center gap-1.5 pt-3 border-t border-slate-200">
             {[
-              { id: "all", label: "ALL PEOPLE" },
-              { id: "faculty", label: "FACULTY" },
-              { id: "scholar", label: "RESEARCH SCHOLARS" },
-              { id: "staff", label: "STAFF" },
+              { id: "all", label: "ALL PEOPLE", count: roleCounts.all },
+              { id: "faculty", label: "FACULTY", count: roleCounts.faculty },
+              {
+                id: "scholar",
+                label: "RESEARCH SCHOLARS",
+                count: roleCounts.scholar,
+              },
+              { id: "staff", label: "STAFF", count: roleCounts.staff },
             ].map((tab) => (
               <button
                 key={tab.id}
-                onClick={() => setActiveTab(tab.id as typeof activeTab)}
-                className={`px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] transition-all focus-ring cursor-pointer ${
+                type="button"
+                onClick={() => {
+                  setActiveTab(tab.id as typeof activeTab);
+                  setCurrentPage(1);
+                }}
+                className={`inline-flex items-center justify-center gap-2 h-9 px-4 text-xs font-bold uppercase tracking-[0.12em] transition-colors cursor-pointer ${
                   activeTab === tab.id
-                    ? "bg-[var(--color-brand-copper)] text-white shadow-sm"
-                    : "bg-white text-token-muted hover:text-token-primary border border-token-subtle shadow-xs"
+                    ? "bg-[var(--color-brand-copper)] text-white"
+                    : "bg-slate-100 text-slate-700 hover:bg-slate-200/80 hover:text-slate-900"
                 }`}
               >
-                {tab.label}
+                <span>{tab.label}</span>
+                <span
+                  className={`px-1.5 py-0.5 text-[10px] font-mono leading-none ${
+                    activeTab === tab.id
+                      ? "bg-white/20 text-white"
+                      : "bg-white text-slate-600"
+                  }`}
+                >
+                  {tab.count}
+                </span>
               </button>
             ))}
           </div>
@@ -248,6 +295,20 @@ export function PeopleSection({
             </Reveal>
           ))}
         </div>
+
+        {isFullPage && (
+          <PaginationControls
+            currentPage={currentPage}
+            totalItems={filteredCards.length}
+            pageSize={PEOPLE_PAGE_SIZE}
+            itemLabel="people"
+            className="mt-8"
+            onPageChange={(p) => {
+              setCurrentPage(p);
+              topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+            }}
+          />
+        )}
 
         {!isFullPage && (
           <div className="mt-12 text-center">

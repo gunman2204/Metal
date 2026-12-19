@@ -1,6 +1,6 @@
 /**
  * HOMEPAGE SECTION REGISTRY
- * Streamlined to 4 focused sections by default so visitors quickly reach key portals without redundancy.
+ * Streamlined to 4 balanced alternating bands (Dark -> Light -> Dark -> Light -> Dark Footer).
  */
 
 export interface HomepageSectionItem {
@@ -9,6 +9,7 @@ export interface HomepageSectionItem {
     | "hero"
     | "about-news"
     | "map-tour"
+    | "highlights"
     | "about-tour"
     | "news-events"
     | "marquee"
@@ -51,15 +52,15 @@ export const HOMEPAGE_SECTIONS: HomepageSectionItem[] = [
     type: "map-tour",
     title: "Campus Location Map & Department Tour Video",
     telemetry: "VISIT & VIRTUAL TOUR",
-    theme: "light",
+    theme: "dark",
     enabled: true,
     order: 3,
   },
   {
-    id: "marquee",
-    type: "marquee",
-    title: "Department Research Focus Strip",
-    telemetry: "THRUSTS",
+    id: "highlights",
+    type: "highlights",
+    title: "Research, Academics & Labs Showcase",
+    telemetry: "EXPLORE MME",
     theme: "light",
     enabled: true,
     order: 4,

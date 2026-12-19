@@ -17,21 +17,8 @@ export function AboutNewsSection({
   legacyImage = "/media/legacy-foundry.jpg",
   newsItems = [],
 }: AboutNewsSectionProps) {
-  const getBadgeClass = (type: string) => {
-    switch (type) {
-      case "NEWS":
-        return "border-[var(--color-brand-copper)]/45 text-[var(--color-brand-copper)] bg-[var(--color-brand-copper)]/10";
-      case "EVENT":
-        return "border-slate-500/35 text-slate-700 bg-slate-100";
-      case "ACHIEVEMENT":
-        return "border-amber-600/45 text-amber-800 bg-amber-50";
-      default:
-        return "border-token-subtle text-token-primary bg-surface-sunken";
-    }
-  };
-
   return (
-    <section className="theme-light bg-surface-base text-token-primary py-16 sm:py-24 border-b border-token-subtle">
+    <section className="theme-light bg-surface-base text-token-primary py-16 sm:py-24 border-b border-slate-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           {/* Left Column (5 cols): About Department & Heritage */}
@@ -51,7 +38,7 @@ export function AboutNewsSection({
               </p>
             </div>
 
-            <div className="grid grid-cols-3 gap-3 border-y border-token-subtle py-4">
+            <div className="grid grid-cols-3 gap-4 py-4 bg-white border border-slate-200 shadow-xs px-4 border-l-4 border-l-[var(--color-brand-copper)]">
               <div>
                 <span className="font-serif text-2xl sm:text-3xl text-token-primary block">
                   1954
@@ -78,8 +65,8 @@ export function AboutNewsSection({
               </div>
             </div>
 
-            <div className="flex items-center gap-3.5 p-3 bg-surface-elevated border border-token-subtle">
-              <div className="relative w-20 h-14 overflow-hidden shrink-0 border border-token-subtle">
+            <div className="flex items-center gap-3.5 p-3 bg-white border border-slate-200">
+              <div className="relative w-20 h-14 overflow-hidden shrink-0 border border-slate-200">
                 <Image
                   src={legacyImage || "/media/legacy-foundry.jpg"}
                   alt="MME IIT Kharagpur Heritage Foundry"
@@ -88,7 +75,7 @@ export function AboutNewsSection({
                   sizes="80px"
                 />
               </div>
-              <p className="text-xs text-token-secondary leading-relaxed line-clamp-2">
+              <p className="text-xs text-slate-600 leading-relaxed line-clamp-2">
                 Shaping India’s steel, aerospace, and advanced energy materials
                 leaders across seven decades.
               </p>
@@ -101,60 +88,45 @@ export function AboutNewsSection({
             </div>
           </Reveal>
 
-          {/* Right Column (7 cols): Latest News & Events */}
-          <Reveal delay={0.1} className="lg:col-span-7 bg-surface-elevated border border-token-subtle p-5 sm:p-7">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-token-subtle">
+          {/* Right Column (7 cols): Minimal Title-Only News & Notices */}
+          <Reveal
+            delay={0.1}
+            className="lg:col-span-7 bg-white border border-slate-200 border-t-4 border-t-[var(--color-brand-copper)] shadow-sm p-6 sm:p-8"
+          >
+            <div className="flex items-end justify-between gap-3 pb-4 border-b border-slate-200">
               <div>
                 <span className="font-mono text-[11px] font-bold tracking-[0.2em] uppercase text-token-accent block mb-1">
-                  LATEST BULLETINS
+                  NOTICES & BULLETINS
                 </span>
-                <h3 className="font-serif text-2xl sm:text-3xl font-normal text-token-primary">
+                <h3 className="font-serif text-2xl sm:text-3xl font-normal text-slate-900">
                   News & Events
                 </h3>
               </div>
               <Link
                 href="/news"
-                className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-token-accent hover:underline self-start sm:self-auto"
+                className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-token-accent hover:underline shrink-0"
               >
-                View All Bulletins <ArrowUpRight className="w-3.5 h-3.5" />
+                View All <ArrowUpRight className="w-3.5 h-3.5" />
               </Link>
             </div>
 
-            <div className="divide-y divide-token-subtle">
-              {newsItems.slice(0, 4).map((item) => (
+            <div className="divide-y divide-slate-200">
+              {newsItems.slice(0, 5).map((item) => (
                 <Link
                   key={item.id}
                   href={`/news/${item.slug}`}
-                  className="group block py-4 hover:bg-surface-base/70 -mx-2 px-2 transition-colors"
+                  className="group flex items-start justify-between gap-4 py-4 sm:py-5 -mx-2 px-2 hover:bg-slate-50 transition-colors"
                 >
-                  <div className="flex items-center justify-between gap-3 mb-1.5">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <span
-                        className={`font-mono text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 border shrink-0 ${getBadgeClass(
-                          item.type
-                        )}`}
-                      >
-                        {item.type}
-                      </span>
-                      <span className="font-mono text-[11px] text-token-muted truncate">
-                        {item.date}
-                      </span>
-                    </div>
-                    <ArrowUpRight className="w-4 h-4 text-token-muted group-hover:text-token-accent group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0" />
-                  </div>
-
-                  <h4 className="font-serif text-base sm:text-lg text-token-primary group-hover:text-token-accent transition-colors leading-snug line-clamp-1">
+                  <h4 className="font-serif text-base sm:text-lg text-slate-900 group-hover:text-token-accent transition-colors leading-snug line-clamp-2">
                     {item.title}
                   </h4>
-                  <p className="font-sans text-xs text-token-muted mt-1 line-clamp-1">
-                    {item.summary}
-                  </p>
+                  <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-token-accent group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0 mt-1" />
                 </Link>
               ))}
 
               {newsItems.length === 0 && (
-                <p className="py-8 text-sm text-token-muted text-center">
-                  No recent bulletins published.
+                <p className="py-10 text-sm text-slate-500 text-center">
+                  No recent notices published.
                 </p>
               )}
             </div>

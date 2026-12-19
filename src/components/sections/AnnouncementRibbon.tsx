@@ -37,13 +37,6 @@ export function AnnouncementRibbon({
         ? "border-l-sky-400"
         : "border-l-[var(--color-brand-amber)]";
 
-  const badgeColor =
-    current.accent === "emerald"
-      ? "text-emerald-300"
-      : current.accent === "navy"
-        ? "text-sky-300"
-        : "text-amber-300";
-
   if (collapsed) {
     return (
       <div className="relative px-4 sm:px-6 lg:px-0 mb-4 lg:mb-0 lg:absolute lg:right-0 lg:top-24 sm:lg:top-28 z-30 flex justify-end">
@@ -51,41 +44,42 @@ export function AnnouncementRibbon({
           type="button"
           onClick={() => setCollapsed(false)}
           className="inline-flex items-center gap-2 bg-[#101C26]/90 hover:bg-[#162735] text-white border border-white/20 lg:border-r-0 border-l-4 border-l-[var(--color-brand-amber)] px-3.5 py-2 shadow-xl backdrop-blur-md cursor-pointer transition-colors"
-          aria-label="Show notice sticker"
+          aria-label="Show notice"
         >
           <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
           <Bell className="w-3.5 h-3.5 text-amber-300" />
           <span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em]">
-            Notice ({activeItems.length})
+            Notice
           </span>
         </button>
       </div>
     );
   }
 
+  const titleNode = (
+    <span className="flex items-start justify-between gap-2.5 group">
+      <span className="font-serif text-sm leading-snug text-white group-hover:text-amber-300 transition-colors line-clamp-2">
+        {current.title}
+      </span>
+      <ArrowUpRight className="w-4 h-4 text-amber-300 shrink-0 mt-0.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+    </span>
+  );
+
   return (
     <motion.aside
       initial={{ x: 64, opacity: 0 }}
       animate={{ x: 0, opacity: 1 }}
       transition={{ duration: 0.45, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
-      aria-label="Latest department notice"
+      aria-label="Latest notice"
       className="relative px-4 sm:px-6 lg:px-0 mb-4 lg:mb-0 lg:absolute lg:right-0 lg:top-24 sm:lg:top-28 z-30 w-full max-w-[300px] ml-auto"
     >
       <div
         className={`bg-[#0E1922]/92 backdrop-blur-md border border-white/20 lg:border-r-0 border-l-4 ${accentBorder} shadow-2xl text-white`}
       >
-        {/* Minimal Sticker Top Strip */}
-        <div className="flex items-center justify-between px-3.5 py-1.5 border-b border-white/10 bg-black/25">
-          <div className="flex items-center gap-1.5 min-w-0">
-            <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse shrink-0" />
-            <span
-              className={`font-mono text-[10px] font-bold uppercase tracking-[0.16em] truncate ${badgeColor}`}
-            >
-              {current.badge}
-            </span>
-          </div>
-
-          <div className="flex items-center gap-0.5 shrink-0">
+        {/* Ultra-minimal controls row */}
+        <div className="flex items-center justify-between px-3 py-1 border-b border-white/10">
+          <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
+          <div className="flex items-center gap-0.5">
             {activeItems.length > 1 && (
               <>
                 <button
@@ -124,40 +118,33 @@ export function AnnouncementRibbon({
           </div>
         </div>
 
-        {/* Minimal Single-Notice Content */}
+        {/* Title-only clickable notice */}
         <AnimatePresence mode="wait">
           <motion.div
             key={current.id}
-            initial={{ opacity: 0, x: 10 }}
+            initial={{ opacity: 0, x: 8 }}
             animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -8 }}
-            transition={{ duration: 0.22 }}
-            className="px-3.5 py-3 space-y-2"
+            exit={{ opacity: 0, x: -6 }}
+            transition={{ duration: 0.2 }}
+            className="px-3.5 py-2.5"
           >
-            <p className="font-serif text-sm leading-snug text-white line-clamp-2">
-              {current.title}
-            </p>
-
-            {current.href &&
-              (isExternal ? (
+            {current.href ? (
+              isExternal ? (
                 <a
                   href={current.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-amber-300 hover:text-amber-200 hover:underline"
                 >
-                  {current.linkLabel || "View Notice"}
-                  <ArrowUpRight className="w-3 h-3" />
+                  {titleNode}
                 </a>
               ) : (
-                <Link
-                  href={current.href}
-                  className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-amber-300 hover:text-amber-200 hover:underline"
-                >
-                  {current.linkLabel || "View Notice"}
-                  <ArrowUpRight className="w-3 h-3" />
-                </Link>
-              ))}
+                <Link href={current.href}>{titleNode}</Link>
+              )
+            ) : (
+              <p className="font-serif text-sm leading-snug text-white line-clamp-2">
+                {current.title}
+              </p>
+            )}
           </motion.div>
         </AnimatePresence>
       </div>

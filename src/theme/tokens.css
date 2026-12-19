@@ -15,42 +15,44 @@
 :root,
 .theme-light {
   /* -----------------------------------------------------------------------
-     PRESET 1: MODERN ARCHITECTURAL SLATE (Active)
-     Replaces generic warm ivory with crisp, prestigious institutional white
-     and architectural slate-50/100 surfaces.
+     METALLURGICAL STEEL & NAVY PALETTE (Active)
+     Cool architectural steel canvas (#F1F5F9), crisp white elevated cards
+     (#FFFFFF), steel contrast bands (#E2E8F0), deep forged navy typography
+     (#0F172A), and high-contrast molten copper accents (#B84315).
+     Matches Tailwind slate-* utilities across every page with zero clash.
      ----------------------------------------------------------------------- */
-  --color-surface-base: #FFFFFF;
+  --color-surface-base: #F1F5F9;
   --color-surface-elevated: #FFFFFF;
-  --color-surface-sunken: #F1F5F9;
+  --color-surface-sunken: #E2E8F0;
   --color-surface-popover: #FFFFFF;
 
   --color-text-primary: #0F172A;
   --color-text-secondary: #334155;
-  --color-text-muted: #64748B;
-  --color-text-accent: #C75B2B;
+  --color-text-muted: #475569;
+  --color-text-accent: #B84315;
   --color-text-inverse: #FFFFFF;
 
-  --color-border-subtle: #E2E8F0;
-  --color-border-bold: #CBD5E1;
-  --color-border-focus: #C75B2B;
+  --color-border-subtle: #CBD5E1;
+  --color-border-bold: #94A3B8;
+  --color-border-focus: #B84315;
 
-  --color-btn-primary-bg: #C75B2B;
-  --color-btn-primary-hover: #B34E22;
+  --color-btn-primary-bg: #B84315;
+  --color-btn-primary-hover: #9A3412;
   --color-btn-primary-text: #FFFFFF;
 
   --color-btn-secondary-bg: #FFFFFF;
-  --color-btn-secondary-hover: #F1F5F9;
+  --color-btn-secondary-hover: #E2E8F0;
   --color-btn-secondary-text: #0F172A;
 
   --color-brand-copper: #C75B2B;
   --color-brand-amber: #E69A57;
   --color-brand-charcoal: #0B141B;
   --color-brand-ivory: #F8FAFC;
-  --color-focus-ring: #C75B2B;
+  --color-focus-ring: #B84315;
 
-  --color-header-bg: rgba(255, 255, 255, 0.88);
+  --color-header-bg: rgba(255, 255, 255, 0.94);
   --color-header-border: rgba(203, 213, 225, 0.95);
-  --color-header-shadow: 0 4px 24px -2px rgba(15, 23, 42, 0.08), 0 1px 4px 0 rgba(15, 23, 42, 0.04);
+  --color-header-shadow: 0 4px 24px -2px rgba(15, 23, 42, 0.08), 0 1px 4px 0 rgba(15, 23, 42, 0.05);
 
   /* -----------------------------------------------------------------------
      ALTERNATIVE PRESET REFERENCE (Uncomment to test):

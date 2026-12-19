@@ -2,6 +2,7 @@ import React from "react";
 import { HeroSection } from "@/components/sections/HeroSection";
 import { AboutNewsSection } from "@/components/sections/AboutNewsSection";
 import { MapTourSection } from "@/components/sections/MapTourSection";
+import { HighlightsBandSection } from "@/components/sections/HighlightsBandSection";
 import { AboutTourSection } from "@/components/sections/AboutTourSection";
 import { ExploreSection } from "@/components/sections/ExploreSection";
 import { ResearchSpotlightSection } from "@/components/sections/ResearchSpotlightSection";
@@ -86,6 +87,15 @@ export default async function HomePage() {
               <MapTourSection
                 key={sec.id}
                 mediaItems={mediaItems}
+              />
+            );
+          case "highlights":
+            return (
+              <HighlightsBandSection
+                key={sec.id}
+                researchImage={siteConfig.spotlightImage}
+                facilitiesImage={siteConfig.facilitiesBannerImage}
+                campusImage={siteConfig.aboutHeroImage}
               />
             );
           case "about-tour":

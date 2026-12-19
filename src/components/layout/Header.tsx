@@ -210,27 +210,29 @@ export function Header() {
             <div className="flex items-center space-x-3">
               {/* Architectural Hairline Divider */}
               <div
-                className={`hidden lg:block h-4 w-px transition-colors ${
-                  isTransparent ? "bg-white/20" : "bg-token-subtle"
+                className={`hidden lg:block h-5 w-px transition-colors ${
+                  isTransparent ? "bg-white/25" : "bg-slate-300"
                 }`}
                 aria-hidden="true"
               />
 
-              {/* Shorter, prominent search button with visual clarity */}
+              {/* Clean, symmetrical search trigger */}
               <button
                 onClick={() => setIsSearchOpen(true)}
-                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-none border text-xs font-mono transition-all duration-200 focus-ring group ${
+                className={`inline-flex items-center gap-2 h-9 px-3 border text-xs font-mono transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand-copper)] cursor-pointer ${
                   isTransparent
                     ? "border-white/25 bg-white/10 text-white hover:bg-white/20 hover:border-white/40"
-                    : "border-token-subtle bg-surface-elevated text-token-primary hover:border-token-accent hover:bg-surface-sunken"
+                    : "border-slate-300 bg-slate-100 text-slate-700 hover:bg-slate-200/80 hover:border-slate-400"
                 }`}
                 aria-label="Search department website (Press Ctrl+K)"
                 title="Search website (⌘K)"
               >
-                <Search className="w-3.5 h-3.5 text-token-accent group-hover:scale-110 transition-transform" />
-                <span className={`text-[11px] font-mono uppercase tracking-wider font-medium transition-colors ${
-                  isTransparent ? "text-white/80 group-hover:text-white" : "text-token-muted group-hover:text-token-primary"
-                }`}>
+                <Search className="w-3.5 h-3.5 text-token-accent shrink-0" />
+                <span
+                  className={`text-[11px] font-mono font-medium leading-none ${
+                    isTransparent ? "text-white/85" : "text-slate-600"
+                  }`}
+                >
                   ⌘K
                 </span>
               </button>

@@ -16,19 +16,21 @@ export default async function ContactPage() {
   const siteSettings = await getSiteConfigSetting();
 
   return (
-    <main className="theme-light bg-surface-base text-token-primary min-h-screen pt-28 sm:pt-36 pb-20">
+    <main className="theme-light bg-surface-base text-token-primary min-h-screen pb-20">
       {/* Page Header */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-16 sm:mb-20">
-        <span className="font-sans text-xs sm:text-sm font-bold tracking-[0.2em] uppercase text-token-accent block mb-3">
-          CONTACT US
-        </span>
-        <h1 className="font-serif text-4xl sm:text-5xl md:text-6xl font-normal tracking-tight text-token-primary max-w-4xl leading-[1.12]">
-          Get in Touch & Visit Us.
-        </h1>
-        <p className="font-sans text-lg sm:text-xl text-token-muted mt-4 max-w-3xl font-light leading-relaxed">
-          Reach out to the Head of Department, faculty principal investigators, or administrative staff for academic inquiries, industrial research collaborations, and campus visits.
-        </p>
-      </div>
+      <section className="theme-dark bg-[#0F1B24] text-white pt-28 sm:pt-36 pb-12 sm:pb-14 border-b border-white/10 mb-14 sm:mb-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <span className="font-mono text-xs sm:text-sm font-bold tracking-[0.2em] uppercase text-[var(--color-brand-amber)] block mb-3">
+            CONTACT US
+          </span>
+          <h1 className="font-serif text-4xl sm:text-5xl md:text-6xl font-normal tracking-tight text-white max-w-4xl leading-[1.12]">
+            Get in Touch & Visit Us.
+          </h1>
+          <p className="font-sans text-base sm:text-lg text-slate-300 mt-4 max-w-3xl font-light leading-relaxed">
+            Reach out to the Head of Department, faculty principal investigators, or administrative staff for academic inquiries, industrial research collaborations, and campus visits.
+          </p>
+        </div>
+      </section>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">

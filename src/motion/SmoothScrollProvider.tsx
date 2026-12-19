@@ -4,7 +4,7 @@ import React, { useEffect, useRef } from "react";
 import Lenis from "lenis";
 
 interface SmoothScrollProviderProps {
-  children: React.ReactNode;
+  children?: React.ReactNode;
 }
 
 export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
@@ -64,6 +64,6 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
     };
   }, []);
 
-  return <>{children}</>;
+  return children ? <>{children}</> : null;
 }
 

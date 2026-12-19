@@ -16,7 +16,7 @@ export function MarqueeSection() {
   ];
 
   return (
-    <section className="bg-surface-elevated py-6 border-b border-token-subtle overflow-hidden">
+    <section className="theme-light bg-surface-sunken text-token-primary py-6 border-b border-token-subtle overflow-hidden">
       <Marquee items={domains} />
     </section>
   );

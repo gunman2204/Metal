@@ -14,7 +14,7 @@ export default async function NewsPage() {
   const items = await getNewsItems();
 
   return (
-    <main className="theme-light bg-surface-base text-token-primary min-h-screen pt-28 sm:pt-36 pb-20">
+    <main className="theme-light bg-surface-base text-token-primary min-h-screen pb-20">
       <NewsDirectoryClient items={items} />
     </main>
   );

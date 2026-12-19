@@ -26,7 +26,10 @@ import {
   type EditorViewMode,
 } from "@/components/admin/ViewModeToggle";
 import { RoomBookingCalendar } from "@/components/rooms/RoomBookingCalendar";
+import { PaginationControls } from "@/components/ui/PaginationControls";
 import type { RoomBookingItem, RoomItem, RoomTypeCode } from "@/types";
+
+const BOOKINGS_PAGE_SIZE = 15;
 
 interface AdminRoomsPanelProps {
   mode: "ADMIN" | "FACULTY";
@@ -135,6 +138,7 @@ export function AdminRoomsPanel({
   const [rooms, setRooms] = useState<RoomItem[]>([]);
   const [allBookings, setAllBookings] = useState<RoomBookingItem[]>([]);
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
+  const [bookingPage, setBookingPage] = useState(1);
   const [viewMode, setViewMode] = useState<EditorViewMode>("normal");
   const [loading, setLoading] = useState(true);
   const [msg, setMsg] = useState<string | null>(null);
@@ -191,6 +195,11 @@ export function AdminRoomsPanel({
     if (statusFilter === "ALL") return allBookings;
     return allBookings.filter((b) => b.status === statusFilter);
   }, [allBookings, statusFilter]);
+
+  const pagedBookings = useMemo(() => {
+    const start = (bookingPage - 1) * BOOKINGS_PAGE_SIZE;
+    return filteredBookings.slice(start, start + BOOKINGS_PAGE_SIZE);
+  }, [filteredBookings, bookingPage]);
 
   if (mode === "FACULTY") {
     return (
@@ -406,7 +415,10 @@ export function AdminRoomsPanel({
                   <button
                     key={st}
                     type="button"
-                    onClick={() => setStatusFilter(st)}
+                    onClick={() => {
+                      setStatusFilter(st);
+                      setBookingPage(1);
+                    }}
                     className={`px-3 py-1.5 text-xs font-semibold border cursor-pointer ${
                       statusFilter === st
                         ? "bg-slate-900 text-white border-slate-900"
@@ -430,7 +442,7 @@ export function AdminRoomsPanel({
             </div>
           ) : (
             <div className="divide-y divide-slate-200 border border-slate-200">
-              {filteredBookings.map((b) => (
+              {pagedBookings.map((b) => (
                 <div
                   key={b.id}
                   className="p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-slate-50/70"
@@ -522,6 +534,14 @@ export function AdminRoomsPanel({
               ))}
             </div>
           )}
+
+          <PaginationControls
+            currentPage={bookingPage}
+            totalItems={filteredBookings.length}
+            pageSize={BOOKINGS_PAGE_SIZE}
+            itemLabel="bookings"
+            onPageChange={(p) => setBookingPage(p)}
+          />
         </div>
       )}
 

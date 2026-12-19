@@ -21,15 +21,15 @@ export default async function PeoplePage() {
       {/* -----------------------------------------------------------------
           PAGE HEADER (Shade 1: Pure White Base)
           ----------------------------------------------------------------- */}
-      <section className="bg-surface-base pt-28 sm:pt-36 pb-10 sm:pb-12">
+      <section className="theme-dark bg-[#0F1B24] text-white pt-28 sm:pt-36 pb-12 border-b border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <span className="font-mono text-xs font-bold tracking-[0.2em] uppercase text-token-accent block mb-2">
+          <span className="font-mono text-xs font-bold tracking-[0.2em] uppercase text-[var(--color-brand-amber)] block mb-2">
             DEPARTMENT DIRECTORY
           </span>
-          <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl font-normal tracking-tight text-token-primary leading-tight">
+          <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl font-normal tracking-tight text-white leading-tight">
             Our Faculty & Researchers
           </h1>
-          <p className="font-sans text-sm sm:text-base text-token-muted mt-2.5 max-w-2xl font-light leading-relaxed">
+          <p className="font-sans text-sm sm:text-base text-slate-300 mt-2.5 max-w-2xl font-light leading-relaxed">
             The distinguished educators, principal investigators, doctoral scholars, and laboratory engineers shaping the frontiers of metallurgical and materials engineering.
           </p>
         </div>

@@ -70,14 +70,13 @@ export default async function RootLayout({
   return (
     <html lang="en">
       <body className="antialiased min-h-screen flex flex-col justify-between selection:bg-[var(--color-brand-copper)] selection:text-white">
-        <SmoothScrollProvider>
-          <Suspense fallback={null}>
-            <NavigationProgress />
-          </Suspense>
-          <Header />
-          <div className="flex-1 w-full">{children}</div>
-          <Footer siteConfig={siteConfig} />
-        </SmoothScrollProvider>
+        <SmoothScrollProvider />
+        <Suspense fallback={null}>
+          <NavigationProgress />
+        </Suspense>
+        <Header />
+        <div className="flex-1 w-full">{children}</div>
+        <Footer siteConfig={siteConfig} />
       </body>
     </html>
   );
