@@ -42,22 +42,30 @@ export function MobileNav({ isOpen, onClose, onOpenSearch }: MobileNavProps) {
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header bar inside mobile nav */}
-            <div className="flex items-center justify-between px-5 py-4 border-b border-token-subtle bg-surface-elevated">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200 bg-white">
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 bg-white border border-token-subtle p-1 flex items-center justify-center shrink-0">
+                <div className="flex items-center gap-1.5 bg-white border border-slate-300 px-1.5 py-1 shrink-0">
+                  <Image
+                    src="/logo.png"
+                    alt="MME Department Logo"
+                    width={28}
+                    height={28}
+                    className="w-7 h-7 object-contain"
+                  />
+                  <span className="h-5 w-px bg-slate-300" aria-hidden="true" />
                   <Image
                     src="/media/iitkgp-logo.svg"
                     alt="IIT Kharagpur Crest"
-                    width={28}
-                    height={28}
-                    className="w-full h-full object-contain"
+                    width={24}
+                    height={24}
+                    className="w-6 h-6 object-contain"
                   />
                 </div>
                 <div>
-                  <span className="block font-sans text-xs font-bold tracking-[0.14em] text-token-accent uppercase">
+                  <span className="block font-sans text-[11px] font-bold tracking-[0.14em] text-[#B84315] uppercase">
                     IIT KHARAGPUR
                   </span>
-                  <span className="block font-sans text-xs font-medium tracking-[0.08em] text-token-primary uppercase mt-0.5">
+                  <span className="block font-sans text-xs font-semibold tracking-[0.06em] text-slate-900 uppercase mt-0.5">
                     Metallurgical & Materials Engg
                   </span>
                 </div>

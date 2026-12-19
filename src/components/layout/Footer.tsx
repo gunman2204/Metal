@@ -88,45 +88,53 @@ export function Footer({ siteConfig }: FooterProps) {
   ];
 
   return (
-    <footer className="theme-dark bg-surface-base text-token-primary border-t border-token-subtle pt-14 pb-10 transition-colors">
+    <footer className="theme-dark bg-[#0B141B] text-white border-t border-white/10 pt-14 pb-10 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Main Minimal Grid: Identity + 2 Link Columns + Social Links */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-token-subtle">
-          {/* Identity & Official IIT KGP Crest */}
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-white/10">
+          {/* Identity: MME Department Logo + IIT KGP Crest */}
           <div className="md:col-span-5 space-y-5">
             <div className="flex items-center gap-4">
-              <div className="w-12 h-12 bg-white/95 border border-white/25 p-1.5 flex items-center justify-center shrink-0">
+              <div className="flex items-center gap-2.5 bg-white/95 border border-white/25 px-2.5 py-2 shrink-0 shadow-sm">
+                <Image
+                  src="/logo.png"
+                  alt="MME Department Logo"
+                  width={44}
+                  height={44}
+                  className="w-10 h-10 sm:w-11 sm:h-11 object-contain"
+                />
+                <span className="h-9 w-px bg-slate-300 shrink-0" aria-hidden="true" />
                 <Image
                   src="/media/iitkgp-logo.svg"
                   alt="IIT Kharagpur Official Crest"
-                  width={42}
-                  height={42}
-                  className="w-full h-full object-contain"
+                  width={38}
+                  height={38}
+                  className="w-9 h-9 sm:w-10 sm:h-10 object-contain"
                 />
               </div>
               <div>
-                <span className="font-sans text-[11px] font-bold uppercase tracking-[0.2em] text-token-accent block">
+                <span className="font-sans text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--color-brand-amber)] block">
                   IIT KHARAGPUR · EST. 1954
                 </span>
-                <p className="font-serif text-xl text-token-primary leading-snug mt-0.5">
+                <p className="font-serif text-xl text-white leading-snug mt-0.5">
                   {siteConfig?.name ?? SITE_CONFIG.name}
                 </p>
               </div>
             </div>
 
-            <div className="space-y-1.5 text-xs text-token-muted">
+            <div className="space-y-1.5 text-xs text-slate-300">
               <p className="flex items-center gap-2">
-                <MapPin className="w-3.5 h-3.5 text-token-accent shrink-0" />
+                <MapPin className="w-3.5 h-3.5 text-[var(--color-brand-amber)] shrink-0" />
                 {SITE_CONFIG.address.institute}, {SITE_CONFIG.address.city},{" "}
                 {SITE_CONFIG.address.state} {SITE_CONFIG.address.postalCode}
               </p>
               <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
                 <span className="flex items-center gap-1.5">
-                  <Phone className="w-3.5 h-3.5 text-token-accent shrink-0" />
+                  <Phone className="w-3.5 h-3.5 text-[var(--color-brand-amber)] shrink-0" />
                   {siteConfig?.phone ?? SITE_CONFIG.contact.phone}
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <Mail className="w-3.5 h-3.5 text-token-accent shrink-0" />
+                  <Mail className="w-3.5 h-3.5 text-[var(--color-brand-amber)] shrink-0" />
                   {siteConfig?.email ?? SITE_CONFIG.contact.email}
                 </span>
               </div>
@@ -136,7 +144,7 @@ export function Footer({ siteConfig }: FooterProps) {
           {/* 2 Minimal Link Columns */}
           {FOOTER_GROUPS.map((group) => (
             <div key={group.heading} className="md:col-span-2 space-y-3.5">
-              <h3 className="font-sans text-xs font-bold uppercase tracking-[0.18em] text-token-accent">
+              <h3 className="font-sans text-xs font-bold uppercase tracking-[0.18em] text-[var(--color-brand-amber)]">
                 {group.heading}
               </h3>
               <ul className="space-y-2">
@@ -147,15 +155,15 @@ export function Footer({ siteConfig }: FooterProps) {
                         href={link.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 font-sans text-xs sm:text-sm text-token-muted hover:text-token-primary transition-colors"
+                        className="inline-flex items-center gap-1 font-sans text-xs sm:text-sm text-slate-300 hover:text-white hover:underline transition-colors"
                       >
                         {link.title}
-                        <ExternalLink className="w-3 h-3 opacity-60" />
+                        <ExternalLink className="w-3 h-3 opacity-70" />
                       </a>
                     ) : (
                       <Link
                         href={link.href}
-                        className="font-sans text-xs sm:text-sm text-token-muted hover:text-token-primary transition-colors block"
+                        className="font-sans text-xs sm:text-sm text-slate-300 hover:text-white hover:underline transition-colors block"
                       >
                         {link.title}
                       </Link>
@@ -168,7 +176,7 @@ export function Footer({ siteConfig }: FooterProps) {
 
           {/* Social Media Channels + Back to Top */}
           <div className="md:col-span-3 space-y-4">
-            <h3 className="font-sans text-xs font-bold uppercase tracking-[0.18em] text-token-accent">
+            <h3 className="font-sans text-xs font-bold uppercase tracking-[0.18em] text-[var(--color-brand-amber)]">
               Follow IIT Kharagpur
             </h3>
             <div className="flex flex-wrap items-center gap-2.5">
@@ -182,7 +190,7 @@ export function Footer({ siteConfig }: FooterProps) {
                     rel="noopener noreferrer"
                     aria-label={item.label}
                     title={item.label}
-                    className="w-9 h-9 border border-token-subtle bg-surface-elevated text-token-muted hover:text-white hover:border-[var(--color-brand-copper)] hover:bg-[var(--color-brand-copper)] flex items-center justify-center transition-colors focus-ring"
+                    className="w-9 h-9 border border-white/15 bg-white/5 text-slate-300 hover:text-white hover:border-[var(--color-brand-copper)] hover:bg-[var(--color-brand-copper)] flex items-center justify-center transition-colors focus-ring"
                   >
                     <Icon className="w-4 h-4" />
                   </a>
@@ -193,7 +201,7 @@ export function Footer({ siteConfig }: FooterProps) {
             <button
               type="button"
               onClick={scrollToTop}
-              className="inline-flex items-center gap-2 px-4 py-2 border border-token-subtle bg-surface-elevated text-token-primary hover:border-token-accent hover:text-token-accent text-[11px] font-bold uppercase tracking-widest transition-colors focus-ring cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 border border-white/20 bg-white/5 text-white hover:border-[var(--color-brand-amber)] hover:text-[var(--color-brand-amber)] text-[11px] font-bold uppercase tracking-widest transition-colors focus-ring cursor-pointer"
               aria-label="Scroll back to top of the page"
             >
               Back to Top <ArrowUp className="w-3.5 h-3.5" />
@@ -202,11 +210,11 @@ export function Footer({ siteConfig }: FooterProps) {
         </div>
 
         {/* Bottom Copyright Line */}
-        <div className="pt-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 text-xs text-token-muted">
+        <div className="pt-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 text-xs text-slate-400">
           <p>
             © {new Date().getFullYear()} Department of Metallurgical & Materials Engineering, IIT Kharagpur
           </p>
-          <p className="font-mono text-[11px] text-token-muted/80">
+          <p className="font-mono text-[11px] text-slate-400">
             योगः कर्मसु कौशलम् · Est. 1954
           </p>
         </div>
