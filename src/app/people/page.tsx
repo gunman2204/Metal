@@ -1,6 +1,6 @@
 import React from "react";
 import { PeopleSection } from "@/components/sections/PeopleSection";
-import { getFacultyMembers } from "@/lib/cms";
+import { getFacultyMembers, getPublicScholars } from "@/lib/cms";
 
 export const revalidate = 60;
 
@@ -11,7 +11,10 @@ export const metadata = {
 };
 
 export default async function PeoplePage() {
-  const members = await getFacultyMembers();
+  const [members, scholars] = await Promise.all([
+    getFacultyMembers(),
+    getPublicScholars(),
+  ]);
 
   return (
     <main className="theme-light bg-surface-base text-token-primary min-h-screen">
@@ -35,7 +38,7 @@ export default async function PeoplePage() {
       {/* -----------------------------------------------------------------
           DIRECTORY CONTROLS & GRID (Shade 2: Contrasting Slate Band)
           ----------------------------------------------------------------- */}
-      <PeopleSection isFullPage={true} members={members} />
+      <PeopleSection isFullPage={true} members={members} scholars={scholars} />
     </main>
   );
 }

@@ -9,6 +9,7 @@ import {
   getMediaItems,
   getNewsItems,
   getNotablePublications,
+  getPublicScholars,
   getResearchAreas,
   getSiteConfigSetting,
   getSponsoredProjects,
@@ -28,6 +29,9 @@ export async function GET(
     switch (resource) {
       case "people":
         items = await getFacultyMembers();
+        break;
+      case "scholars":
+        items = await getPublicScholars();
         break;
       case "facilities":
         items = await getFacilities();

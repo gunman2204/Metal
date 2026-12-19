@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import { Copy, Trash2, RefreshCw } from "lucide-react";
+import { apiMutate } from "@/lib/api-client";
 
 interface CloudinaryAsset {
   publicId: string;
@@ -11,6 +12,7 @@ interface CloudinaryAsset {
   width?: number;
   height?: number;
   createdAt: string;
+  storage?: "local" | "cloudinary";
 }
 
 export function AdminCloudinaryPanel() {
@@ -42,11 +44,9 @@ export function AdminCloudinaryPanel() {
   }, [load]);
 
   async function handleDelete(publicId: string) {
-    if (!window.confirm(`Delete "${publicId}" from Cloudinary?`)) return;
-    const res = await fetch("/api/admin/cloudinary", {
-      method: "DELETE",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ publicId }),
+    if (!window.confirm(`Delete "${publicId}" from media storage?`)) return;
+    const res = await apiMutate("/api/admin/cloudinary", "DELETE", {
+      publicId,
     });
     if (res.ok) {
       await load();
@@ -64,10 +64,10 @@ export function AdminCloudinaryPanel() {
       <div className="flex items-center justify-between bg-white border border-slate-200 p-4">
         <div>
           <h2 className="font-serif text-lg text-slate-900">
-            Cloudinary Media Library (`mme-cms/`)
+            Media Library (Local Server & Cloudinary)
           </h2>
           <p className="text-xs text-slate-500">
-            All images uploaded through People, Facilities, Research, Blogs, and Settings.
+            All images stored locally in `storage/uploads/` or Cloudinary `mme-cms/`.
           </p>
         </div>
         <button
@@ -108,9 +108,16 @@ export function AdminCloudinaryPanel() {
               </div>
               <div className="p-3 space-y-2 flex-1 flex flex-col justify-between">
                 <div>
-                  <p className="text-xs font-mono text-slate-700 truncate">
-                    {asset.publicId.replace("mme-cms/", "")}
-                  </p>
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs font-mono text-slate-700 truncate">
+                      {asset.publicId
+                        .replace("mme-cms/", "")
+                        .replace("local:", "")}
+                    </p>
+                    <span className="text-[10px] font-mono uppercase px-1.5 py-0.5 bg-slate-100 text-slate-600 shrink-0">
+                      {asset.storage === "local" ? "LOCAL" : "CLOUD"}
+                    </span>
+                  </div>
                   <p className="text-[11px] text-slate-400">
                     {asset.width ?? "?"}×{asset.height ?? "?"} ·{" "}
                     {Math.round(asset.bytes / 1024)} KB

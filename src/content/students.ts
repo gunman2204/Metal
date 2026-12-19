@@ -1,0 +1,236 @@
+import type { SocialLinks, StudentProgramType } from "@/types";
+
+export interface SeedStudentRecord {
+  rollNumber: string;
+  name: string;
+  email: string;
+  programType: StudentProgramType;
+  batchYear: string;
+  supervisorSlug?: string;
+  hallOfResidence?: string;
+  fellowshipType?: string;
+  researchTopic?: string;
+  thesisTitle?: string;
+  bio?: string;
+  skillsOrInterests: string[];
+  image: string;
+  posterImage?: string;
+  socialLinks?: SocialLinks;
+  isPublished: boolean;
+}
+
+/**
+ * Verified IIT Kharagpur MME Ph.D. Research Scholars (public when isPublished=true)
+ * plus representative internal UG/PG/5-Year/Dual-Degree student records (strictly private).
+ */
+export const STUDENT_SEED_DATA: SeedStudentRecord[] = [
+  // Verified ADMERG & IIT KGP MME Ph.D. Research Scholars (Publicly Visible)
+  {
+    rollNumber: "21MT91R01",
+    name: "Abhisek Jena",
+    email: "abhisek.jena@kgpian.iitkgp.ac.in",
+    programType: "PHD_SCHOLAR",
+    batchYear: "2021",
+    supervisorSlug: "sumantra-mandal",
+    hallOfResidence: "BCRoy / HJB Hall",
+    fellowshipType: "PMRF",
+    researchTopic: "Alloy Design, Microstructure Engineering & Corrosion Resistance",
+    thesisTitle:
+      "Microstructural Tailoring for Localized Corrosion Mitigation in Advanced Austenitic Alloys",
+    bio: "Doctoral researcher in the Alloy Design and Microstructure Engineering Research Group (ADMERG) at IIT Kharagpur and CorSciTech National Award recipient.",
+    skillsOrInterests: ["EBSD", "Corrosion Science", "Alloy Design", "Stainless Steels"],
+    image: "/media/people-overview.jpg",
+    posterImage: "/media/microstructure-sem.jpg",
+    isPublished: true,
+  },
+  {
+    rollNumber: "21MT91R02",
+    name: "Ranjeet Kumar",
+    email: "ranjeet.kumar@kgpian.iitkgp.ac.in",
+    programType: "PHD_SCHOLAR",
+    batchYear: "2021",
+    supervisorSlug: "sumantra-mandal",
+    fellowshipType: "Institute",
+    researchTopic: "Atomistic Simulations & Grain Boundary Solute Segregation",
+    bio: "Doctoral scholar researching grain boundary chemistry, solute segregation, and deformation behavior in multi-component alloys.",
+    skillsOrInterests: ["Atomistic Modeling", "Grain Boundary Engineering", "TEM"],
+    image: "/media/people-overview.jpg",
+    posterImage: "/media/hero-molten.jpg",
+    socialLinks: {
+      orcid: "https://orcid.org/0000-0002-4015-8166",
+    },
+    isPublished: true,
+  },
+  {
+    rollNumber: "22MT91R03",
+    name: "Sudipta Roy",
+    email: "sudipta.roy@kgpian.iitkgp.ac.in",
+    programType: "PHD_SCHOLAR",
+    batchYear: "2022",
+    supervisorSlug: "sumantra-mandal",
+    fellowshipType: "Institute",
+    researchTopic: "Thermo-Mechanical Processing & Dynamic Recrystallization",
+    bio: "Doctoral scholar investigating hot deformation kinetics and microstructural evolution in high-strength steels.",
+    skillsOrInterests: ["TMCP", "Gleeble Simulation", "Recrystallization"],
+    image: "/media/people-overview.jpg",
+    posterImage: "/media/facilities-advanced.jpg",
+    isPublished: true,
+  },
+  {
+    rollNumber: "22MT91R04",
+    name: "Subhrajit Patnaik",
+    email: "subhrajit.patnaik@kgpian.iitkgp.ac.in",
+    programType: "PHD_SCHOLAR",
+    batchYear: "2022",
+    supervisorSlug: "sumantra-mandal",
+    fellowshipType: "Institute",
+    researchTopic: "Grain Boundary Character Distribution & Electrochemical Stability",
+    bio: "Ph.D. researcher studying interface engineering and intergranular corrosion control in stainless steel systems.",
+    skillsOrInterests: ["Grain Boundary Engineering", "EIS", "Microscopy"],
+    image: "/media/people-overview.jpg",
+    isPublished: true,
+  },
+  {
+    rollNumber: "23MT91R05",
+    name: "Sarojini Sahu",
+    email: "sarojini.sahu@kgpian.iitkgp.ac.in",
+    programType: "PHD_SCHOLAR",
+    batchYear: "2023",
+    supervisorSlug: "sumantra-mandal",
+    fellowshipType: "Institute",
+    researchTopic: "Precipitation Hardening & Phase Stability in Structural Steels",
+    bio: "Doctoral researcher working on nano-scale precipitate evolution and creep/tensile synergy.",
+    skillsOrInterests: ["Phase Transformations", "XRD", "Electron Microscopy"],
+    image: "/media/people-overview.jpg",
+    isPublished: true,
+  },
+  {
+    rollNumber: "23MT91R06",
+    name: "Roshan Kumar Jha",
+    email: "roshan.jha@kgpian.iitkgp.ac.in",
+    programType: "PHD_SCHOLAR",
+    batchYear: "2023",
+    supervisorSlug: "sumantra-mandal",
+    fellowshipType: "PMRF",
+    researchTopic: "Machine Learning Guided Alloy Design & ICME",
+    bio: "Doctoral researcher integrating data-driven models with CALPHAD thermodynamics and experimental metallurgy.",
+    skillsOrInterests: ["Machine Learning", "CALPHAD", "Alloy Design", "Python"],
+    image: "/media/people-overview.jpg",
+    posterImage: "/media/research-spotlight.jpg",
+    isPublished: true,
+  },
+  {
+    rollNumber: "21MT91R07",
+    name: "Chandan Kumar",
+    email: "chandan.kumar@kgpian.iitkgp.ac.in",
+    programType: "PHD_SCHOLAR",
+    batchYear: "2021",
+    supervisorSlug: "rahul-mitra",
+    fellowshipType: "Institute",
+    researchTopic: "Metal Matrix Composites, Fatigue & High-Temperature Mechanics",
+    bio: "Doctoral scholar investigating fatigue crack growth and mechanical integrity of ceramic-reinforced metallic composites.",
+    skillsOrInterests: ["MMCs", "Fatigue Testing", "Fractography", "SEM"],
+    image: "/media/people-overview.jpg",
+    posterImage: "/media/microstructure-sem.jpg",
+    isPublished: true,
+  },
+  {
+    rollNumber: "22MT91R08",
+    name: "Dattatreya Pati",
+    email: "dattatreya.pati@kgpian.iitkgp.ac.in",
+    programType: "PHD_SCHOLAR",
+    batchYear: "2022",
+    supervisorSlug: "shiv-brat-singh",
+    fellowshipType: "Institute",
+    researchTopic: "Physical Metallurgy & Bainite/Martensite Transformation in AHSS",
+    bio: "Ph.D. researcher studying carbon partitioning and austenite stabilization in third-generation automotive steels.",
+    skillsOrInterests: ["Steel Metallurgy", "Dilatometry", "Phase Transformations"],
+    image: "/media/people-overview.jpg",
+    posterImage: "/media/hero-molten.jpg",
+    isPublished: true,
+  },
+  {
+    rollNumber: "22MT91R09",
+    name: "Ananya Bose",
+    email: "ananya.bose@kgpian.iitkgp.ac.in",
+    programType: "PHD_SCHOLAR",
+    batchYear: "2022",
+    supervisorSlug: "indrani-sen",
+    fellowshipType: "PMRF",
+    researchTopic: "Solid-State Lithium Electrolytes & Small-Scale Mechanics",
+    bio: "Senior Research Fellow working on electrochemical-mechanical coupling and nanoindentation of energy materials.",
+    skillsOrInterests: ["Nanoindentation", "Solid-State Batteries", "Impedance Spectroscopy"],
+    image: "/media/people-overview.jpg",
+    posterImage: "/media/facilities-advanced.jpg",
+    isPublished: true,
+  },
+  {
+    rollNumber: "23MT91R10",
+    name: "Debabrata Mishra",
+    email: "d.mishra@kgpian.iitkgp.ac.in",
+    programType: "PHD_SCHOLAR",
+    batchYear: "2023",
+    supervisorSlug: "jyotsna-dutta-majumdar",
+    fellowshipType: "Institute",
+    researchTopic: "Laser Powder Bed Fusion of Ni-Base Superalloys",
+    bio: "Doctoral scholar exploring additive manufacturing defect mitigation, texture control, and oxidation resistance.",
+    skillsOrInterests: ["Laser Additive Manufacturing", "Superalloys", "Surface Engineering"],
+    image: "/media/people-overview.jpg",
+    posterImage: "/media/research-spotlight.jpg",
+    isPublished: true,
+  },
+
+  // Internal Department Student Records Across Cohorts (Strictly Private · isPublished=false)
+  {
+    rollNumber: "23MT10001",
+    name: "Aarav Kulkarni",
+    email: "aarav.kulkarni@kgpian.iitkgp.ac.in",
+    programType: "UG",
+    batchYear: "2023",
+    hallOfResidence: "Lal Bahadur Shastri Hall",
+    researchTopic: "Physical Metallurgy & Aluminum Alloy Processing",
+    skillsOrInterests: ["MATLAB", "Metallography", "Thermodynamics"],
+    image: "/media/people-overview.jpg",
+    isPublished: false,
+  },
+  {
+    rollNumber: "24MT60004",
+    name: "Priya Deshmukh",
+    email: "priya.deshmukh@kgpian.iitkgp.ac.in",
+    programType: "PG",
+    batchYear: "2024",
+    supervisorSlug: "gour-gopal-roy",
+    hallOfResidence: "Sarojini Naidu / Indira Gandhi Hall",
+    fellowshipType: "GATE",
+    researchTopic: "Hydrogen Reduction Kinetics of Low-Grade Iron Ores",
+    skillsOrInterests: ["Extractive Metallurgy", "CFD", "Sustainable Ironmaking"],
+    image: "/media/people-overview.jpg",
+    isPublished: false,
+  },
+  {
+    rollNumber: "21MT30012",
+    name: "Rohan Chatterjee",
+    email: "rohan.chatterjee@kgpian.iitkgp.ac.in",
+    programType: "DUAL_DEGREE",
+    batchYear: "2021",
+    supervisorSlug: "sankha-mukherjee",
+    hallOfResidence: "Nehru Hall of Residence",
+    researchTopic: "DFT Screening of Solid-State Battery Cathode Interfaces",
+    skillsOrInterests: ["VASP", "DFT", "Python", "Energy Storage"],
+    image: "/media/people-overview.jpg",
+    isPublished: false,
+  },
+  {
+    rollNumber: "22MT20008",
+    name: "Sneha Nair",
+    email: "sneha.nair@kgpian.iitkgp.ac.in",
+    programType: "FIVE_YEAR",
+    batchYear: "2022",
+    supervisorSlug: "karabi-das",
+    hallOfResidence: "Mother Teresa Hall",
+    researchTopic: "Ultrasonic Melt Treatment of Mg-Zn-Zr Biodegradable Alloys",
+    skillsOrInterests: ["Solidification", "Casting", "Optical Microscopy"],
+    image: "/media/people-overview.jpg",
+    isPublished: false,
+  },
+];

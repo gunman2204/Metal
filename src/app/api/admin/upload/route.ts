@@ -1,42 +1,44 @@
 import { NextRequest, NextResponse } from "next/server";
-import { isAdminRequest } from "@/lib/admin-auth";
-import { isCloudinaryConfigured, uploadImageBuffer } from "@/lib/cloudinary";
+import { isPortalRequest } from "@/lib/admin-auth";
+import {
+  getStorageDriver,
+  saveMediaBuffer,
+  type StorageTarget,
+} from "@/lib/media-storage";
 
 export const dynamic = "force-dynamic";
 
 const ALLOWED_FOLDERS = new Set([
   "people",
+  "students",
   "facilities",
   "research",
   "alumni",
   "media",
   "general",
+  "posters",
 ]);
 
 export async function POST(request: NextRequest) {
-  if (!isAdminRequest(request)) {
+  if (!isPortalRequest(request)) {
     return NextResponse.json({ ok: false, error: "Unauthorized" }, { status: 401 });
-  }
-
-  if (!isCloudinaryConfigured()) {
-    return NextResponse.json(
-      {
-        ok: false,
-        error:
-          "Cloudinary credentials are not configured in .env (set CLOUDINARY_URL).",
-      },
-      { status: 503 }
-    );
   }
 
   try {
     const formData = await request.formData();
     const file = formData.get("file");
     const folderRaw = formData.get("folder");
+    const targetRaw = formData.get("storageTarget");
+
     const folder =
       typeof folderRaw === "string" && ALLOWED_FOLDERS.has(folderRaw)
         ? folderRaw
         : "general";
+
+    const storageTarget: StorageTarget | undefined =
+      targetRaw === "local" || targetRaw === "cloudinary"
+        ? targetRaw
+        : undefined;
 
     if (!(file instanceof File)) {
       return NextResponse.json(
@@ -45,19 +47,34 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    if (file.size > 10 * 1024 * 1024) {
+      return NextResponse.json(
+        { ok: false, error: "Image must be smaller than 10 MB." },
+        { status: 400 }
+      );
+    }
+
     const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
-    const uploaded = await uploadImageBuffer(buffer, folder);
+    const uploaded = await saveMediaBuffer(buffer, folder, {
+      target: storageTarget,
+      preferredName: file.name,
+    });
 
     return NextResponse.json({
       ok: true,
       url: uploaded.url,
       publicId: uploaded.publicId,
+      storage: uploaded.storage,
+      storageDriver: getStorageDriver(),
     });
   } catch (error) {
-    console.error("Cloudinary upload failed:", error);
+    console.error("Media upload failed:", error);
     return NextResponse.json(
-      { ok: false, error: "Image upload failed" },
+      {
+        ok: false,
+        error: error instanceof Error ? error.message : "Image upload failed",
+      },
       { status: 500 }
     );
   }

@@ -61,21 +61,57 @@ enum InquiryStatus {
   RESOLVED
 }
 
+enum AuthRole {
+  ADMIN
+  FACULTY
+}
+
+enum StudentProgram {
+  UG
+  PG
+  FIVE_YEAR
+  DUAL_DEGREE
+  PHD_SCHOLAR
+}
+
+enum StudentStatus {
+  ACTIVE
+  GRADUATED
+  ON_LEAVE
+}
+
+enum ApprovalStatus {
+  APPROVED
+  PENDING_REVIEW
+  REJECTED
+}
+
+enum PhotoSource {
+  LOCAL
+  CLOUDINARY
+  LINKEDIN
+  EXTERNAL
+}
+
 model FacultyMember {
-  id          String     @id @default(cuid())
-  slug        String     @unique
+  id          String      @id @default(cuid())
+  slug        String      @unique
   name        String
   designation String
-  role        PersonRole @default(FACULTY)
-  email       String     @unique
+  role        PersonRole  @default(FACULTY)
+  email       String      @unique
   phone       String?
   office      String?
   image       String
+  posterImage String?
   profileUrl  String?
-  isPublished Boolean    @default(true)
-  sortOrder   Int        @default(0)
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
+  linkedinId  String?
+  photoSource PhotoSource @default(CLOUDINARY)
+  socialLinks Json?
+  isPublished Boolean     @default(true)
+  sortOrder   Int         @default(0)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
 
   education             FacultyEducation[]
   researchInterests     FacultyResearchInterest[]
@@ -84,6 +120,10 @@ model FacultyMember {
   coursesTaught         FacultyCourse[]
   laboratories          FacultyLaboratory[]
   researchAreasLed      ResearchAreaFaculty[]
+  account               FacultyAccount?
+  supervisedStudents    Student[]                @relation("PrimarySupervisor")
+  coSupervisedStudents  Student[]                @relation("CoSupervisor")
+  issuedForms           StudentIntakeForm[]
 
   @@index([isPublished, role, sortOrder])
   @@index([role, sortOrder])
@@ -404,4 +444,96 @@ model SiteSetting {
   key       String   @id
   value     Json
   updatedAt DateTime @updatedAt
+}
+
+model FacultyAccount {
+  id              String         @id @default(cuid())
+  email           String         @unique
+  role            AuthRole       @default(FACULTY)
+  facultyMemberId String?        @unique
+  facultyMember   FacultyMember? @relation(fields: [facultyMemberId], references: [id], onDelete: SetNull)
+  passwordHash    String?
+  isActive        Boolean        @default(true)
+  lastLoginAt     DateTime?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  @@index([role, isActive])
+}
+
+model AuthOtpToken {
+  id         String    @id @default(cuid())
+  email      String
+  codeHash   String
+  expiresAt  DateTime
+  attempts   Int       @default(0)
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([email, expiresAt(sort: Desc)])
+}
+
+model StudentIntakeForm {
+  id                String           @id @default(cuid())
+  token             String           @unique
+  title             String
+  description       String?
+  issuedByRole      AuthRole         @default(ADMIN)
+  issuedByFacultyId String?
+  issuedByFaculty   FacultyMember?   @relation(fields: [issuedByFacultyId], references: [id], onDelete: SetNull)
+  allowedPrograms   StudentProgram[]
+  defaultBatchYear  String?
+  requireKgpEmail   Boolean          @default(true)
+  autoApprove       Boolean          @default(false)
+  isActive          Boolean          @default(true)
+  expiresAt         DateTime?
+  submissionCount   Int              @default(0)
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  submissions Student[]
+
+  @@index([issuedByFacultyId, isActive])
+}
+
+model Student {
+  id                     String             @id @default(cuid())
+  rollNumber             String             @unique
+  name                   String
+  email                  String             @unique
+  personalEmail          String?
+  phone                  String?
+  programType            StudentProgram
+  batchYear              String
+  joiningDate            String?
+  expectedGraduationYear String?
+  academicStatus         StudentStatus      @default(ACTIVE)
+  hallOfResidence        String?
+  fellowshipType         String?
+  cgpa                   String?
+  researchTopic          String?
+  thesisTitle            String?
+  bio                    String?
+  skillsOrInterests      String[]           @default([])
+  image                  String             @default("/media/people-overview.jpg")
+  posterImage            String?
+  photoSource            PhotoSource        @default(LOCAL)
+  linkedinId             String?
+  socialLinks            Json?
+  supervisorId           String?
+  supervisor             FacultyMember?     @relation("PrimarySupervisor", fields: [supervisorId], references: [id], onDelete: SetNull)
+  coSupervisorId         String?
+  coSupervisor           FacultyMember?     @relation("CoSupervisor", fields: [coSupervisorId], references: [id], onDelete: SetNull)
+  isPublished            Boolean            @default(false)
+  approvalStatus         ApprovalStatus     @default(APPROVED)
+  submittedFormId        String?
+  submittedForm          StudentIntakeForm? @relation(fields: [submittedFormId], references: [id], onDelete: SetNull)
+  sortOrder              Int                @default(0)
+  createdAt              DateTime           @default(now())
+  updatedAt              DateTime           @updatedAt
+
+  @@index([programType, approvalStatus, isPublished, sortOrder])
+  @@index([supervisorId, programType, approvalStatus])
+  @@index([batchYear, programType])
+  @@index([name])
 }

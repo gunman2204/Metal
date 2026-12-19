@@ -7,11 +7,13 @@ import {
   MediaType,
   NewsType,
   PersonRole,
+  PhotoSource,
   Prisma,
   ProgramLevel,
 } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { cleanupOrphanedCloudinaryImages } from "@/lib/cloudinary-cleanup";
+import { normalizeLinkedInId, parseSocialLinks } from "@/lib/social-links";
 import {
   getAcademicPrograms,
   getAlumniStories,
@@ -202,6 +204,19 @@ export async function createResource(
         ? body.selectedPublications
         : [];
 
+      const linkedinId = normalizeLinkedInId(body.linkedinId) ?? null;
+      const socialLinks = parseSocialLinks(body.socialLinks, linkedinId);
+      const imageUrl = String(body.image ?? "/media/people-overview.jpg").trim();
+      const posterImage = body.posterImage
+        ? String(body.posterImage).trim()
+        : null;
+      const photoSource =
+        imageUrl.startsWith("/api/media/uploads/")
+          ? PhotoSource.LOCAL
+          : imageUrl.includes("res.cloudinary.com")
+            ? PhotoSource.CLOUDINARY
+            : PhotoSource.EXTERNAL;
+
       const created = await prisma.facultyMember.create({
         data: {
           slug,
@@ -211,8 +226,12 @@ export async function createResource(
           email: String(body.email ?? "").trim(),
           phone: body.phone ? String(body.phone).trim() : null,
           office: body.office ? String(body.office).trim() : null,
-          image: String(body.image ?? "/media/people-overview.jpg").trim(),
+          image: imageUrl,
+          posterImage,
           profileUrl: body.profileUrl ? String(body.profileUrl).trim() : null,
+          linkedinId,
+          photoSource,
+          socialLinks: socialLinks as Prisma.InputJsonValue,
           isPublished: body.isPublished !== false,
           sortOrder: Number(body.sortOrder) || 0,
           education: {
@@ -495,7 +514,7 @@ export async function updateResource(
     case "people": {
       const existing = await prisma.facultyMember.findUnique({
         where: { id },
-        select: { image: true },
+        select: { image: true, posterImage: true },
       });
       const education = asStringArray(body.education);
       const researchInterests = asStringArray(body.researchInterests);
@@ -506,6 +525,18 @@ export async function updateResource(
         ? body.selectedPublications
         : [];
       const slug = body.slug ? slugify(String(body.slug)) : undefined;
+      const linkedinId = normalizeLinkedInId(body.linkedinId) ?? null;
+      const socialLinks = parseSocialLinks(body.socialLinks, linkedinId);
+      const imageUrl = String(body.image ?? "/media/people-overview.jpg").trim();
+      const posterImage = body.posterImage
+        ? String(body.posterImage).trim()
+        : null;
+      const photoSource =
+        imageUrl.startsWith("/api/media/uploads/")
+          ? PhotoSource.LOCAL
+          : imageUrl.includes("res.cloudinary.com")
+            ? PhotoSource.CLOUDINARY
+            : PhotoSource.EXTERNAL;
 
       const updated = await prisma.facultyMember.update({
         where: { id },
@@ -517,8 +548,12 @@ export async function updateResource(
           email: String(body.email ?? "").trim(),
           phone: body.phone ? String(body.phone).trim() : null,
           office: body.office ? String(body.office).trim() : null,
-          image: String(body.image ?? "/media/people-overview.jpg").trim(),
+          image: imageUrl,
+          posterImage,
           profileUrl: body.profileUrl ? String(body.profileUrl).trim() : null,
+          linkedinId,
+          photoSource,
+          socialLinks: socialLinks as Prisma.InputJsonValue,
           isPublished: body.isPublished !== false,
           sortOrder: Number(body.sortOrder) || 0,
           education: {
@@ -571,8 +606,15 @@ export async function updateResource(
         },
       });
       revalidateAllCmsPaths(`/people/${updated.slug}`);
-      if (existing && existing.image !== updated.image) {
-        await cleanupOrphanedCloudinaryImages([existing.image]);
+      if (existing) {
+        const removed: Array<string | null> = [];
+        if (existing.image !== updated.image) removed.push(existing.image);
+        if (existing.posterImage && existing.posterImage !== updated.posterImage) {
+          removed.push(existing.posterImage);
+        }
+        if (removed.length > 0) {
+          await cleanupOrphanedCloudinaryImages(removed);
+        }
       }
       return updated;
     }
@@ -890,9 +932,9 @@ export async function deleteResource(resource: CmsResource, id: string) {
     case "people": {
       const deleted = await prisma.facultyMember.delete({
         where: { id },
-        select: { image: true },
+        select: { image: true, posterImage: true },
       });
-      imagesToCleanup.push(deleted.image);
+      imagesToCleanup.push(deleted.image, deleted.posterImage);
       break;
     }
     case "facilities": {

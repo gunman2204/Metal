@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { apiMutate } from "@/lib/api-client";
 import {
   LayoutDashboard,
   Inbox,
@@ -27,16 +28,39 @@ import {
   Lock,
   ArrowUp,
   ArrowDown,
+  ClipboardList,
+  Shield,
+  UserCheck,
+  UserCog,
+  HelpCircle,
 } from "lucide-react";
 import { CloudinaryImageUpload } from "@/components/admin/CloudinaryImageUpload";
 import { AdminOverviewPanel } from "@/components/admin/AdminOverviewPanel";
 import { AdminInquiriesPanel } from "@/components/admin/AdminInquiriesPanel";
 import { AdminSettingsPanel } from "@/components/admin/AdminSettingsPanel";
 import { AdminCloudinaryPanel } from "@/components/admin/AdminCloudinaryPanel";
+import { AdminStudentsPanel } from "@/components/admin/AdminStudentsPanel";
+import { AdminFormsPanel } from "@/components/admin/AdminFormsPanel";
+import { FacultyProfilePanel } from "@/components/admin/FacultyProfilePanel";
+import { AdminAccountsPanel } from "@/components/admin/AdminAccountsPanel";
+import { ExcelGridEditor } from "@/components/admin/ExcelGridEditor";
+import { getCmsExcelColumns } from "@/components/admin/excel-columns";
+import {
+  ViewModeToggle,
+  type EditorViewMode,
+} from "@/components/admin/ViewModeToggle";
 import { useModalLock } from "@/lib/useModalLock";
 import type { CmsResource } from "@/lib/admin-crud";
+import type { AuthSession } from "@/types";
 
-type AdminTabId = "overview" | "cloudinary" | CmsResource;
+type AdminTabId =
+  | "overview"
+  | "students"
+  | "forms"
+  | "accounts"
+  | "faculty-profile"
+  | "cloudinary"
+  | CmsResource;
 
 interface TabDef {
   id: AdminTabId;
@@ -44,21 +68,30 @@ interface TabDef {
   icon: React.ComponentType<{ className?: string }>;
 }
 
-const TABS: TabDef[] = [
-  { id: "overview", label: "Overview", icon: LayoutDashboard },
-  { id: "inquiries", label: "Inquiries", icon: Inbox },
-  { id: "people", label: "People", icon: Users },
-  { id: "facilities", label: "Facilities", icon: FlaskConical },
-  { id: "research", label: "Research", icon: Atom },
-  { id: "projects", label: "Projects", icon: Briefcase },
+const ADMIN_TABS: TabDef[] = [
+  { id: "overview", label: "Dashboard", icon: LayoutDashboard },
+  { id: "students", label: "Students & Scholars", icon: UserCheck },
+  { id: "forms", label: "Student Forms", icon: ClipboardList },
+  { id: "people", label: "Faculty & Staff", icon: Users },
+  { id: "accounts", label: "Faculty Logins", icon: Shield },
+  { id: "facilities", label: "Labs & Facilities", icon: FlaskConical },
+  { id: "research", label: "Research Areas", icon: Atom },
+  { id: "projects", label: "Sponsored Projects", icon: Briefcase },
   { id: "publications", label: "Publications", icon: FileText },
-  { id: "news", label: "Blogs & News", icon: Newspaper },
-  { id: "programs", label: "Programs", icon: GraduationCap },
+  { id: "news", label: "News & Events", icon: Newspaper },
+  { id: "programs", label: "Degree Programs", icon: GraduationCap },
   { id: "courses", label: "Courses", icon: BookOpen },
-  { id: "alumni", label: "Alumni", icon: Award },
-  { id: "media", label: "Media", icon: Film },
-  { id: "cloudinary", label: "Cloudinary", icon: Cloud },
-  { id: "settings", label: "Site Settings", icon: Settings },
+  { id: "alumni", label: "Notable Alumni", icon: Award },
+  { id: "media", label: "Gallery & Videos", icon: Film },
+  { id: "inquiries", label: "Contact Inquiries", icon: Inbox },
+  { id: "cloudinary", label: "Uploaded Photos", icon: Cloud },
+  { id: "settings", label: "Website Settings", icon: Settings },
+];
+
+const FACULTY_TABS: TabDef[] = [
+  { id: "faculty-profile", label: "My Profile", icon: UserCog },
+  { id: "students", label: "My Scholars & Students", icon: UserCheck },
+  { id: "forms", label: "Issue Student Forms", icon: ClipboardList },
 ];
 
 const SORTABLE_TABS = new Set<AdminTabId>([
@@ -95,8 +128,17 @@ function slugifyClient(value: string): string {
 export default function AdminPage() {
   const [authChecked, setAuthChecked] = useState(false);
   const [authenticated, setAuthenticated] = useState(false);
+  const [session, setSession] = useState<AuthSession | null>(null);
+  const [loginMode, setLoginMode] = useState<"ADMIN" | "FACULTY">("ADMIN");
   const [password, setPassword] = useState("");
+  const [facultyEmail, setFacultyEmail] = useState("");
+  const [otpCode, setOtpCode] = useState("");
+  const [otpSent, setOtpSent] = useState(false);
+  const [facultyUsePassword, setFacultyUsePassword] = useState(false);
+  const [facultyPassword, setFacultyPassword] = useState("");
+  const [authInfo, setAuthInfo] = useState<string | null>(null);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [authSubmitting, setAuthSubmitting] = useState(false);
 
   const [activeTab, setActiveTab] = useState<AdminTabId>("overview");
   const [items, setItems] = useState<Record<string, unknown>[]>([]);
@@ -113,10 +155,18 @@ export default function AdminPage() {
   const [isCreating, setIsCreating] = useState(false);
   const [formState, setFormState] = useState<Record<string, unknown>>({});
   const [saving, setSaving] = useState(false);
+  const [viewMode, setViewMode] = useState<EditorViewMode>("normal");
+  const [showGuide, setShowGuide] = useState(false);
   const modalRef = useRef<HTMLDivElement>(null);
+
+  const visibleTabs = session?.role === "FACULTY" ? FACULTY_TABS : ADMIN_TABS;
 
   const isCustomPanel =
     activeTab === "overview" ||
+    activeTab === "students" ||
+    activeTab === "forms" ||
+    activeTab === "accounts" ||
+    activeTab === "faculty-profile" ||
     activeTab === "inquiries" ||
     activeTab === "settings" ||
     activeTab === "cloudinary";
@@ -140,8 +190,15 @@ export default function AdminPage() {
   const checkAuth = useCallback(async () => {
     try {
       const res = await fetch("/api/admin/auth");
-      const data = (await res.json()) as { authenticated: boolean };
+      const data = (await res.json()) as {
+        authenticated: boolean;
+        session?: AuthSession | null;
+      };
       setAuthenticated(Boolean(data.authenticated));
+      setSession(data.session ?? null);
+      if (data.session?.role === "FACULTY") {
+        setActiveTab("faculty-profile");
+      }
     } finally {
       setAuthChecked(true);
     }
@@ -179,36 +236,129 @@ export default function AdminPage() {
   useEffect(() => {
     if (
       authenticated &&
+      session?.role === "ADMIN" &&
       activeTab !== "overview" &&
+      activeTab !== "students" &&
+      activeTab !== "forms" &&
+      activeTab !== "accounts" &&
+      activeTab !== "faculty-profile" &&
       activeTab !== "inquiries" &&
       activeTab !== "settings" &&
       activeTab !== "cloudinary"
     ) {
       void loadResource(activeTab);
     }
-  }, [authenticated, activeTab, loadResource]);
+  }, [authenticated, session?.role, activeTab, loadResource]);
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
     setAuthError(null);
-    const res = await fetch("/api/admin/auth", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ password }),
-    });
-    const data = (await res.json()) as { ok: boolean; error?: string };
-    if (res.ok && data.ok) {
-      setAuthenticated(true);
-      setPassword("");
-    } else {
-      setAuthError(data.error || "Invalid password");
+    setAuthInfo(null);
+    setAuthSubmitting(true);
+    try {
+      const res = await fetch("/api/admin/auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "admin_login", password }),
+      });
+      const data = (await res.json()) as {
+        ok: boolean;
+        session?: AuthSession;
+        error?: string;
+      };
+      if (res.ok && data.ok) {
+        setAuthenticated(true);
+        setSession(data.session ?? null);
+        setActiveTab("overview");
+        setPassword("");
+      } else {
+        setAuthError(data.error || "Invalid password");
+      }
+    } finally {
+      setAuthSubmitting(false);
+    }
+  }
+
+  async function handleFacultyRequestOtp(e: React.FormEvent) {
+    e.preventDefault();
+    setAuthError(null);
+    setAuthInfo(null);
+    setAuthSubmitting(true);
+    try {
+      const res = await fetch("/api/admin/auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "faculty_request_otp",
+          email: facultyEmail,
+        }),
+      });
+      const data = (await res.json()) as {
+        ok: boolean;
+        message?: string;
+        error?: string;
+      };
+      if (res.ok && data.ok) {
+        setOtpSent(true);
+        setAuthInfo(
+          data.message || "Verification code sent to your IIT KGP email."
+        );
+      } else {
+        setAuthError(data.error || "Unable to send OTP.");
+      }
+    } finally {
+      setAuthSubmitting(false);
+    }
+  }
+
+  async function handleFacultyVerifyLogin(e: React.FormEvent) {
+    e.preventDefault();
+    setAuthError(null);
+    setAuthSubmitting(true);
+    try {
+      const res = await fetch("/api/admin/auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(
+          facultyUsePassword
+            ? {
+                action: "faculty_password_login",
+                email: facultyEmail,
+                password: facultyPassword,
+              }
+            : {
+                action: "faculty_verify_otp",
+                email: facultyEmail,
+                code: otpCode,
+              }
+        ),
+      });
+      const data = (await res.json()) as {
+        ok: boolean;
+        session?: AuthSession;
+        error?: string;
+      };
+      if (res.ok && data.ok) {
+        setAuthenticated(true);
+        setSession(data.session ?? null);
+        setActiveTab("faculty-profile");
+        setOtpCode("");
+        setFacultyPassword("");
+      } else {
+        setAuthError(data.error || "Authentication failed.");
+      }
+    } finally {
+      setAuthSubmitting(false);
     }
   }
 
   async function handleLogout() {
-    await fetch("/api/admin/auth", { method: "DELETE" });
+    await apiMutate("/api/admin/auth", "DELETE");
     setAuthenticated(false);
+    setSession(null);
     setItems([]);
+    setOtpSent(false);
+    setAuthInfo(null);
   }
 
   function openCreate() {
@@ -238,13 +388,11 @@ export default function AdminPage() {
       const url = isCreating
         ? `/api/admin/${resource}`
         : `/api/admin/${resource}/${String(editingItem?.id)}`;
-      const method = isCreating ? "POST" : "PATCH";
-
-      const res = await fetch(url, {
-        method,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
+      const res = await apiMutate(
+        url,
+        isCreating ? "POST" : "PATCH",
+        payload
+      );
 
       const data = (await res.json()) as { ok: boolean; error?: string };
       if (!res.ok || !data.ok) {
@@ -276,9 +424,10 @@ export default function AdminPage() {
     const label = String(item.name || item.title || item.code || item.id);
     if (!window.confirm(`Delete "${label}"? This cannot be undone.`)) return;
 
-    const res = await fetch(`/api/admin/${resource}/${String(item.id)}`, {
-      method: "DELETE",
-    });
+    const res = await apiMutate(
+      `/api/admin/${resource}/${String(item.id)}`,
+      "DELETE"
+    );
     const data = (await res.json()) as { ok: boolean; error?: string };
     if (res.ok && data.ok) {
       setStatusMsg({ type: "ok", text: `Deleted "${label}".` });
@@ -306,15 +455,13 @@ export default function AdminPage() {
     const nextSwapOrder = currentOrder === swapOrder ? index : currentOrder;
 
     await Promise.all([
-      fetch(`/api/admin/${resource}/${String(current.id)}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...current, sortOrder: nextCurrentOrder }),
+      apiMutate(`/api/admin/${resource}/${String(current.id)}`, "PATCH", {
+        ...current,
+        sortOrder: nextCurrentOrder,
       }),
-      fetch(`/api/admin/${resource}/${String(swap.id)}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...swap, sortOrder: nextSwapOrder }),
+      apiMutate(`/api/admin/${resource}/${String(swap.id)}`, "PATCH", {
+        ...swap,
+        sortOrder: nextSwapOrder,
       }),
     ]);
 
@@ -327,6 +474,60 @@ export default function AdminPage() {
     return JSON.stringify(item).toLowerCase().includes(q);
   });
 
+  async function handleExcelSaveResource(
+    changes: Array<{ row: Record<string, unknown>; isNew: boolean }>
+  ) {
+    const resource = activeTab as CmsResource;
+    let saved = 0;
+    let failed = 0;
+    const errors: string[] = [];
+
+    for (const change of changes) {
+      try {
+        const r = { ...change.row };
+        if (resource === "people") {
+          r.socialLinks = {
+            ...((r.socialLinks as Record<string, unknown> | undefined) ?? {}),
+            linkedin: r.linkedinId ?? "",
+          };
+          if (change.isNew && !r.slug && r.name) {
+            r.slug = slugifyClient(String(r.name));
+          }
+        }
+        if (
+          change.isNew &&
+          !r.slug &&
+          (r.name || r.title || r.degree) &&
+          ["facilities", "research", "news", "programs"].includes(resource)
+        ) {
+          r.slug = slugifyClient(String(r.name || r.title || r.degree));
+        }
+
+        const url = change.isNew
+          ? `/api/admin/${resource}`
+          : `/api/admin/${resource}/${String(r.id)}`;
+        const res = await apiMutate(url, change.isNew ? "POST" : "PATCH", r);
+        const data = (await res.json()) as { ok: boolean; error?: string };
+        if (res.ok && data.ok) {
+          saved++;
+        } else {
+          failed++;
+          errors.push(
+            `${String(r.name || r.title || r.code || "Row")}: ${data.error || "Failed to save"}`
+          );
+        }
+      } catch {
+        failed++;
+        errors.push("Network error saving row");
+      }
+    }
+
+    if (saved > 0) {
+      await loadResource(resource);
+    }
+    return { saved, failed, errors };
+  }
+
   if (!authChecked) {
     return (
       <div className="min-h-screen bg-slate-50 flex items-center justify-center pt-20">
@@ -338,22 +539,53 @@ export default function AdminPage() {
   if (!authenticated) {
     return (
       <div className="min-h-screen bg-slate-50 flex items-center justify-center px-4 pt-20">
-        <form
-          onSubmit={handleLogin}
-          className="w-full max-w-md bg-white border border-slate-200 p-8 shadow-sm space-y-5"
-        >
+        <div className="w-full max-w-md bg-white border border-slate-200 p-8 shadow-sm space-y-5">
           <div className="flex items-center gap-3">
             <div className="p-2.5 bg-slate-900 text-white">
               <Lock className="w-5 h-5" />
             </div>
             <div>
               <h1 className="font-serif text-2xl text-slate-900">
-                MME CMS Admin
+                MME Department Portal
               </h1>
               <p className="text-xs text-slate-500">
-                Client-side management console
+                Admin Console & Faculty Self-Service
               </p>
             </div>
+          </div>
+
+          {/* Role Selector Tabs */}
+          <div className="grid grid-cols-2 border border-slate-200 bg-slate-100 p-1">
+            <button
+              type="button"
+              onClick={() => {
+                setLoginMode("ADMIN");
+                setAuthError(null);
+                setAuthInfo(null);
+              }}
+              className={`py-2 text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer ${
+                loginMode === "ADMIN"
+                  ? "bg-white text-slate-900 shadow-xs"
+                  : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              Admin Login
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setLoginMode("FACULTY");
+                setAuthError(null);
+                setAuthInfo(null);
+              }}
+              className={`py-2 text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer ${
+                loginMode === "FACULTY"
+                  ? "bg-white text-slate-900 shadow-xs"
+                  : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              Faculty (@iitkgp)
+            </button>
           </div>
 
           {authError && (
@@ -361,32 +593,150 @@ export default function AdminPage() {
               {authError}
             </p>
           )}
+          {authInfo && (
+            <p className="text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 p-2.5">
+              {authInfo}
+            </p>
+          )}
 
-          <div className="space-y-1.5">
-            <label
-              htmlFor="admin-password"
-              className="block text-xs font-bold uppercase tracking-wider text-slate-700"
-            >
-              Admin Password
-            </label>
-            <input
-              id="admin-password"
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter ADMIN_PASSWORD"
-              className="w-full px-3.5 py-2.5 border border-slate-300 text-sm focus:outline-none focus:border-slate-900"
-            />
-          </div>
+          {loginMode === "ADMIN" ? (
+            <form onSubmit={handleLogin} className="space-y-4">
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="admin-password"
+                  className="block text-xs font-bold uppercase tracking-wider text-slate-700"
+                >
+                  Admin Password
+                </label>
+                <input
+                  id="admin-password"
+                  type="password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Enter ADMIN_PASSWORD"
+                  className="w-full px-3.5 py-2.5 border border-slate-300 text-sm focus:outline-none focus:border-slate-900"
+                />
+              </div>
 
-          <button
-            type="submit"
-            className="w-full py-2.5 bg-slate-900 text-white text-xs font-bold uppercase tracking-wider hover:bg-slate-800 cursor-pointer"
-          >
-            Sign In to CMS
-          </button>
-        </form>
+              <button
+                type="submit"
+                disabled={authSubmitting}
+                className="w-full py-2.5 bg-slate-900 text-white text-xs font-bold uppercase tracking-wider hover:bg-slate-800 disabled:opacity-60 cursor-pointer"
+              >
+                {authSubmitting ? "Signing In..." : "Sign In as Admin"}
+              </button>
+            </form>
+          ) : (
+            <div className="space-y-4">
+              <form
+                onSubmit={
+                  facultyUsePassword || otpSent
+                    ? handleFacultyVerifyLogin
+                    : handleFacultyRequestOtp
+                }
+                className="space-y-4"
+              >
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="faculty-email"
+                    className="block text-xs font-bold uppercase tracking-wider text-slate-700"
+                  >
+                    Faculty IIT KGP Email
+                  </label>
+                  <input
+                    id="faculty-email"
+                    type="email"
+                    required
+                    value={facultyEmail}
+                    onChange={(e) => setFacultyEmail(e.target.value)}
+                    placeholder="name@metal.iitkgp.ac.in"
+                    className="w-full px-3.5 py-2.5 border border-slate-300 text-sm focus:outline-none focus:border-slate-900"
+                  />
+                </div>
+
+                {facultyUsePassword ? (
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="faculty-password"
+                      className="block text-xs font-bold uppercase tracking-wider text-slate-700"
+                    >
+                      Password
+                    </label>
+                    <input
+                      id="faculty-password"
+                      type="password"
+                      required
+                      value={facultyPassword}
+                      onChange={(e) => setFacultyPassword(e.target.value)}
+                      placeholder="Enter account password"
+                      className="w-full px-3.5 py-2.5 border border-slate-300 text-sm focus:outline-none focus:border-slate-900"
+                    />
+                  </div>
+                ) : (
+                  otpSent && (
+                    <div className="space-y-1.5">
+                      <label
+                        htmlFor="faculty-otp"
+                        className="block text-xs font-bold uppercase tracking-wider text-slate-700"
+                      >
+                        6-Digit Email Verification Code
+                      </label>
+                      <input
+                        id="faculty-otp"
+                        type="text"
+                        required
+                        value={otpCode}
+                        onChange={(e) => setOtpCode(e.target.value)}
+                        placeholder="123456"
+                        className="w-full px-3.5 py-2.5 border border-slate-300 text-sm font-mono tracking-widest focus:outline-none focus:border-slate-900"
+                      />
+                    </div>
+                  )
+                )}
+
+                <button
+                  type="submit"
+                  disabled={authSubmitting}
+                  className="w-full py-2.5 bg-slate-900 text-white text-xs font-bold uppercase tracking-wider hover:bg-slate-800 disabled:opacity-60 cursor-pointer"
+                >
+                  {authSubmitting
+                    ? "Processing..."
+                    : facultyUsePassword || otpSent
+                      ? "Sign In to Faculty Portal"
+                      : "Send Login Code to @iitkgp Email"}
+                </button>
+              </form>
+
+              <div className="flex items-center justify-between text-[11px] text-slate-500 pt-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFacultyUsePassword((v) => !v);
+                    setAuthError(null);
+                  }}
+                  className="underline hover:text-slate-900 cursor-pointer"
+                >
+                  {facultyUsePassword
+                    ? "Use Email OTP instead"
+                    : "Sign in with Password instead"}
+                </button>
+                {otpSent && !facultyUsePassword && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOtpSent(false);
+                      setOtpCode("");
+                    }}
+                    className="underline hover:text-slate-900 cursor-pointer"
+                  >
+                    Resend / Change Email
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
       </div>
     );
   }
@@ -398,13 +748,28 @@ export default function AdminPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200">
           <div>
             <span className="font-mono text-xs font-bold uppercase tracking-widest text-amber-700">
-              NEON POSTGRES + PRISMA + CLOUDINARY
+              {session?.role === "FACULTY"
+                ? `FACULTY SELF-SERVICE · ${session.email ?? ""}`
+                : "DEPARTMENT WEBSITE & STUDENT MANAGER"}
             </span>
-            <h1 className="font-serif text-3xl text-slate-900 mt-1">
-              Department CMS Console
+            <h1 className="font-serif text-2xl sm:text-3xl text-slate-900 mt-1">
+              {session?.role === "FACULTY"
+                ? `Welcome, ${session.name ?? "Faculty Member"}`
+                : "MME Admin Panel"}
             </h1>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Changes saved here update the department website automatically.
+            </p>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+            <button
+              type="button"
+              onClick={() => setShowGuide((v) => !v)}
+              className="inline-flex items-center gap-1.5 px-3 py-2 border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer"
+            >
+              <HelpCircle className="w-3.5 h-3.5 text-amber-700" />
+              {showGuide ? "Hide Guide" : "Quick Guide"}
+            </button>
             <Link
               href="/"
               className="inline-flex items-center gap-1.5 px-3.5 py-2 border border-slate-300 bg-white text-xs font-semibold hover:bg-slate-100"
@@ -422,9 +787,52 @@ export default function AdminPage() {
           </div>
         </div>
 
-        {/* Tabs */}
-        <div className="flex flex-wrap gap-2 py-5 border-b border-slate-200">
-          {TABS.map((tab) => {
+        {showGuide && (
+          <div className="mt-4 bg-amber-50 border border-amber-200 p-4 text-xs text-amber-950 grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <strong className="block mb-1">1. Normal Mode vs Excel Sheet Mode</strong>
+              Use <strong>Excel Sheet Mode</strong> to edit many rows quickly like a spreadsheet, or switch to <strong>Normal Mode</strong> and click <strong>Edit</strong> for photos, posters, and longer bios.
+            </div>
+            <div>
+              <strong className="block mb-1">2. Student Privacy</strong>
+              UG, PG, 5-Year, and Dual Degree students stay private inside the admin/faculty portal. Only approved <strong>Ph.D. Research Scholars</strong> marked Public show on the website.
+            </div>
+            <div>
+              <strong className="block mb-1">3. Shareable Student Forms</strong>
+              Go to <strong>Student Forms</strong> to generate a link so students can fill out their own details, upload photos, and submit for your approval.
+            </div>
+          </div>
+        )}
+
+        {/* Mobile Section Dropdown */}
+        <div className="md:hidden pt-4 pb-2">
+          <label
+            htmlFor="mobile-section-select"
+            className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5"
+          >
+            Choose Section
+          </label>
+          <select
+            id="mobile-section-select"
+            value={activeTab}
+            onChange={(e) => {
+              setActiveTab(e.target.value as AdminTabId);
+              setSearch("");
+              setStatusMsg(null);
+            }}
+            className="w-full px-3 py-2.5 bg-white border border-slate-300 text-sm font-semibold text-slate-900"
+          >
+            {visibleTabs.map((tab) => (
+              <option key={tab.id} value={tab.id}>
+                {tab.label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {/* Desktop Tabs */}
+        <div className="hidden md:flex flex-wrap gap-2 py-5 border-b border-slate-200">
+          {visibleTabs.map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;
             return (
@@ -435,7 +843,7 @@ export default function AdminPage() {
                   setSearch("");
                   setStatusMsg(null);
                 }}
-                className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold uppercase tracking-wider border transition-colors cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold border transition-colors cursor-pointer ${
                   active
                     ? "bg-slate-900 text-white border-slate-900"
                     : "bg-white text-slate-700 border-slate-200 hover:border-slate-400"
@@ -450,13 +858,30 @@ export default function AdminPage() {
 
         {/* Custom Panels vs Standard CRUD List */}
         <div className="pt-6">
-          {activeTab === "overview" ? (
+          {activeTab === "overview" && session?.role === "ADMIN" ? (
             <AdminOverviewPanel
               onNavigate={(tab) => {
                 setActiveTab(tab);
                 setSearch("");
               }}
+              onNavigateCustom={(tab) => {
+                setActiveTab(tab);
+                setSearch("");
+              }}
             />
+          ) : activeTab === "students" ? (
+            <AdminStudentsPanel
+              mode={session?.role === "FACULTY" ? "FACULTY" : "ADMIN"}
+              facultyId={session?.facultyId}
+            />
+          ) : activeTab === "forms" ? (
+            <AdminFormsPanel
+              mode={session?.role === "FACULTY" ? "FACULTY" : "ADMIN"}
+            />
+          ) : activeTab === "accounts" && session?.role === "ADMIN" ? (
+            <AdminAccountsPanel />
+          ) : activeTab === "faculty-profile" ? (
+            <FacultyProfilePanel />
           ) : activeTab === "inquiries" ? (
             <AdminInquiriesPanel />
           ) : activeTab === "settings" ? (
@@ -466,7 +891,7 @@ export default function AdminPage() {
           ) : (
             <>
               {/* Toolbar */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-5">
                 <div className="relative flex-1 max-w-md">
                   <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
@@ -478,13 +903,16 @@ export default function AdminPage() {
                   />
                 </div>
 
-                <button
-                  onClick={openCreate}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 bg-amber-700 text-white text-xs font-bold uppercase tracking-wider hover:bg-amber-800 cursor-pointer"
-                >
-                  <Plus className="w-4 h-4" />
-                  Add Item
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <ViewModeToggle mode={viewMode} onChange={setViewMode} />
+                  <button
+                    onClick={openCreate}
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-amber-700 text-white text-xs font-bold uppercase tracking-wider hover:bg-amber-800 cursor-pointer"
+                  >
+                    <Plus className="w-4 h-4" />
+                    Add New
+                  </button>
+                </div>
               </div>
 
               {statusMsg && (
@@ -499,6 +927,27 @@ export default function AdminPage() {
                 </div>
               )}
 
+              {viewMode === "excel" ? (
+                loading ? (
+                  <div className="p-10 bg-white border border-slate-200 text-center text-sm text-slate-500">
+                    Loading spreadsheet...
+                  </div>
+                ) : (
+                  <ExcelGridEditor
+                    title={`${ADMIN_TABS.find((t) => t.id === activeTab)?.label ?? activeTab} Spreadsheet`}
+                    subtitle="Edit cells directly like Excel. Click 'Details' on any row to upload photos or edit extended descriptions."
+                    columns={getCmsExcelColumns(activeTab as CmsResource)}
+                    rows={filteredItems}
+                    getRowId={(r) => String(r.id)}
+                    createEmptyRow={() =>
+                      getDefaultForm(activeTab as CmsResource, items.length)
+                    }
+                    onSaveChanges={handleExcelSaveResource}
+                    onOpenFullEditor={(r) => openEdit(r)}
+                    onDeleteRow={(r) => void handleDelete(r)}
+                  />
+                )
+              ) : (
               <div className="bg-white border border-slate-200 divide-y divide-slate-200">
                 {loading ? (
                   <div className="p-10 text-center text-sm text-slate-500">
@@ -593,7 +1042,7 @@ export default function AdminPage() {
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-2 shrink-0">
+                        <div className="flex flex-wrap items-center gap-2 shrink-0">
                           {SORTABLE_TABS.has(activeTab) && !search.trim() && (
                             <>
                               <button
@@ -644,6 +1093,7 @@ export default function AdminPage() {
                   })
                 )}
               </div>
+              )}
             </>
           )}
         </div>
@@ -735,6 +1185,14 @@ function getDefaultForm(
         office: "",
         profileUrl: "",
         image: "/media/people-overview.jpg",
+        posterImage: "",
+        linkedinId: "",
+        googleScholar: "",
+        orcid: "",
+        researchGate: "",
+        github: "",
+        twitter: "",
+        website: "",
         isPublished: true,
         sortOrder: nextOrder,
         educationText: "",
@@ -856,8 +1314,19 @@ function getDefaultForm(
 }
 
 function prepareEditForm(item: Record<string, unknown>): Record<string, unknown> {
+  const social =
+    item.socialLinks && typeof item.socialLinks === "object"
+      ? (item.socialLinks as Record<string, unknown>)
+      : {};
   return {
     ...item,
+    linkedinId: item.linkedinId ?? social.linkedin ?? "",
+    googleScholar: social.googleScholar ?? "",
+    orcid: social.orcid ?? "",
+    researchGate: social.researchGate ?? "",
+    github: social.github ?? "",
+    twitter: social.twitter ?? "",
+    website: social.website ?? "",
     educationText: arrayToLines(item.education),
     researchInterestsText: arrayToLines(item.researchInterests),
     areasOfSpecializationText: arrayToLines(item.areasOfSpecialization),
@@ -883,6 +1352,15 @@ function serializeForm(
     case "people":
       return {
         ...form,
+        socialLinks: {
+          linkedin: form.linkedinId,
+          googleScholar: form.googleScholar,
+          orcid: form.orcid,
+          researchGate: form.researchGate,
+          github: form.github,
+          twitter: form.twitter,
+          website: form.website,
+        },
         education: linesToArray(String(form.educationText ?? "")),
         researchInterests: linesToArray(String(form.researchInterestsText ?? "")),
         areasOfSpecialization: linesToArray(
@@ -1207,6 +1685,55 @@ function renderResourceFields(
             onChange={set("image")}
             folder="people"
           />
+          <CloudinaryImageUpload
+            label="Profile Poster / Cover Banner Photo (Optional)"
+            value={String(form.posterImage ?? "")}
+            onChange={set("posterImage")}
+            folder="posters"
+          />
+          <div className="p-3 border border-slate-200 bg-slate-50/50 space-y-3">
+            <span className="block text-xs font-bold uppercase tracking-wider text-slate-700">
+              Social & Academic Handles
+            </span>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <TextField
+                label="LinkedIn ID or URL"
+                value={form.linkedinId}
+                onChange={set("linkedinId")}
+                placeholder="username or https://linkedin.com/in/..."
+              />
+              <TextField
+                label="Google Scholar URL"
+                value={form.googleScholar}
+                onChange={set("googleScholar")}
+              />
+              <TextField
+                label="ORCID ID / URL"
+                value={form.orcid}
+                onChange={set("orcid")}
+              />
+              <TextField
+                label="ResearchGate URL"
+                value={form.researchGate}
+                onChange={set("researchGate")}
+              />
+              <TextField
+                label="GitHub Handle / URL"
+                value={form.github}
+                onChange={set("github")}
+              />
+              <TextField
+                label="X / Twitter Handle"
+                value={form.twitter}
+                onChange={set("twitter")}
+              />
+              <TextField
+                label="Website URL"
+                value={form.website}
+                onChange={set("website")}
+              />
+            </div>
+          </div>
           <TextAreaField
             label="Education (one per line)"
             value={form.educationText}

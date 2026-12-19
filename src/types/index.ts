@@ -2,6 +2,16 @@
  * CORE DATA TYPES FOR DEPARTMENT CONTENT
  */
 
+export interface SocialLinks {
+  linkedin?: string;
+  googleScholar?: string;
+  orcid?: string;
+  researchGate?: string;
+  github?: string;
+  twitter?: string;
+  website?: string;
+}
+
 export interface FacultyMember {
   id: string;
   slug: string;
@@ -15,7 +25,11 @@ export interface FacultyMember {
   researchInterests: string[];
   areasOfSpecialization: string[];
   image: string;
+  posterImage?: string;
   profileUrl?: string;
+  linkedinId?: string;
+  photoSource?: "LOCAL" | "CLOUDINARY" | "LINKEDIN" | "EXTERNAL";
+  socialLinks?: SocialLinks;
   isPublished?: boolean;
   sortOrder?: number;
   selectedPublications?: {
@@ -26,6 +40,7 @@ export interface FacultyMember {
   }[];
   coursesTaught?: string[];
   laboratories?: string[];
+  scholarsCount?: number;
 }
 
 export interface ResearchArea {
@@ -167,4 +182,116 @@ export interface HomepageSectionConfig {
   theme: "light" | "dark" | "overlay";
   enabled: boolean;
   order: number;
+}
+
+export type StudentProgramType =
+  | "UG"
+  | "PG"
+  | "FIVE_YEAR"
+  | "DUAL_DEGREE"
+  | "PHD_SCHOLAR";
+
+export type StudentStatusType = "ACTIVE" | "GRADUATED" | "ON_LEAVE";
+export type ApprovalStatusType = "APPROVED" | "PENDING_REVIEW" | "REJECTED";
+export type PhotoSourceType = "LOCAL" | "CLOUDINARY" | "LINKEDIN" | "EXTERNAL";
+
+export interface StudentItem {
+  id: string;
+  rollNumber: string;
+  name: string;
+  email: string;
+  personalEmail?: string;
+  phone?: string;
+  programType: StudentProgramType;
+  batchYear: string;
+  joiningDate?: string;
+  expectedGraduationYear?: string;
+  academicStatus: StudentStatusType;
+  hallOfResidence?: string;
+  fellowshipType?: string;
+  cgpa?: string;
+  researchTopic?: string;
+  thesisTitle?: string;
+  bio?: string;
+  skillsOrInterests: string[];
+  image: string;
+  posterImage?: string;
+  photoSource: PhotoSourceType;
+  linkedinId?: string;
+  socialLinks?: SocialLinks;
+  supervisorId?: string;
+  supervisorName?: string;
+  supervisorSlug?: string;
+  coSupervisorId?: string;
+  coSupervisorName?: string;
+  isPublished: boolean;
+  approvalStatus: ApprovalStatusType;
+  submittedFormId?: string;
+  sortOrder: number;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface PublicScholarItem {
+  id: string;
+  rollNumber: string;
+  name: string;
+  email: string;
+  programType: "PHD_SCHOLAR";
+  batchYear: string;
+  academicStatus: StudentStatusType;
+  fellowshipType?: string;
+  researchTopic?: string;
+  thesisTitle?: string;
+  bio?: string;
+  skillsOrInterests: string[];
+  image: string;
+  posterImage?: string;
+  linkedinId?: string;
+  socialLinks?: SocialLinks;
+  supervisorId?: string;
+  supervisorName?: string;
+  supervisorSlug?: string;
+  coSupervisorId?: string;
+  coSupervisorName?: string;
+}
+
+export interface StudentIntakeFormItem {
+  id: string;
+  token: string;
+  title: string;
+  description?: string;
+  issuedByRole: "ADMIN" | "FACULTY";
+  issuedByFacultyId?: string;
+  issuedByFacultyName?: string;
+  allowedPrograms: StudentProgramType[];
+  defaultBatchYear?: string;
+  requireKgpEmail: boolean;
+  autoApprove: boolean;
+  isActive: boolean;
+  expiresAt?: string;
+  submissionCount: number;
+  createdAt: string;
+}
+
+export interface FacultyAccountItem {
+  id: string;
+  email: string;
+  role: "ADMIN" | "FACULTY";
+  facultyMemberId?: string;
+  facultyName?: string;
+  hasPassword: boolean;
+  isActive: boolean;
+  lastLoginAt?: string;
+  createdAt: string;
+}
+
+export interface AuthSession {
+  role: "ADMIN" | "FACULTY";
+  accountId: string;
+  email?: string;
+  facultyId?: string;
+  name?: string;
+  iat: number;
+  exp: number;
 }

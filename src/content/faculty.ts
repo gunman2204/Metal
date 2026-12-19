@@ -23,6 +23,11 @@ export const FACULTY_DATA: FacultyMember[] = [
     ],
     areasOfSpecialization: ["Physical Metallurgy", "Aerospace Alloys"],
     image: "/media/people-overview.jpg",
+    posterImage: "/media/microstructure-sem.jpg",
+    socialLinks: {
+      orcid: "https://orcid.org/0000-0002-2908-1479",
+      website: "https://www.iitkgp.ac.in/department/MT",
+    },
     selectedPublications: [
       {
         title: "Microstructural evolution and mechanical properties of spark plasma sintered Mo-Si-B alloys",
@@ -61,6 +66,11 @@ export const FACULTY_DATA: FacultyMember[] = [
     ],
     areasOfSpecialization: ["Physical Metallurgy", "Processing & Modelling"],
     image: "/media/people-overview.jpg",
+    posterImage: "/media/hero-molten.jpg",
+    socialLinks: {
+      orcid: "https://orcid.org/0009-0009-2044-2766",
+      website: "https://www.iitkgp.ac.in/department/MT",
+    },
     selectedPublications: [
       {
         title: "Mechanism of carbide precipitation and carbon partitioning during quenching and partitioning of medium Mn steels",
@@ -98,6 +108,11 @@ export const FACULTY_DATA: FacultyMember[] = [
     ],
     areasOfSpecialization: ["Physical Metallurgy", "Mechanical Testing"],
     image: "/media/people-overview.jpg",
+    posterImage: "/media/facilities-advanced.jpg",
+    socialLinks: {
+      orcid: "https://orcid.org/0000-0001-5912-468X",
+      website: "https://www.iitkgp.ac.in/department/MT",
+    },
     selectedPublications: [
       {
         title: "Micromechanical insight into deformation mechanisms of multi-phase high entropy alloys",
@@ -135,6 +150,11 @@ export const FACULTY_DATA: FacultyMember[] = [
     ],
     areasOfSpecialization: ["Processing & Modelling", "Sustainable Metallurgy"],
     image: "/media/people-overview.jpg",
+    posterImage: "/media/legacy-foundry.jpg",
+    socialLinks: {
+      orcid: "https://orcid.org/0000-0002-0212-2891",
+      website: "https://www.iitkgp.ac.in/department/MT",
+    },
     selectedPublications: [
       {
         title: "Hydrogen plasma smelting reduction of low-grade iron ores: Kinetics and thermodynamic optimization",
@@ -172,6 +192,11 @@ export const FACULTY_DATA: FacultyMember[] = [
     ],
     areasOfSpecialization: ["Processing & Modelling", "Surface Engineering"],
     image: "/media/people-overview.jpg",
+    posterImage: "/media/research-spotlight.jpg",
+    socialLinks: {
+      orcid: "https://orcid.org/0000-0001-7843-3592",
+      website: "https://www.iitkgp.ac.in/department/MT",
+    },
     selectedPublications: [
       {
         title: "Laser additive manufacturing of functionally graded titanium-hydroxyapatite composites for orthopedic implants",
@@ -209,6 +234,11 @@ export const FACULTY_DATA: FacultyMember[] = [
     ],
     areasOfSpecialization: ["Physical Metallurgy", "Solidification Processing"],
     image: "/media/people-overview.jpg",
+    posterImage: "/media/building_image.jpeg",
+    socialLinks: {
+      orcid: "https://orcid.org/0000-0003-4532-4992",
+      website: "https://www.iitkgp.ac.in/department/MT",
+    },
     selectedPublications: [
       {
         title: "Solidification dynamics and grain refinement in ultrasonic-assisted casting of Mg-Zn-Zr alloys",
@@ -241,6 +271,11 @@ export const FACULTY_DATA: FacultyMember[] = [
     ],
     areasOfSpecialization: ["Energy Materials", "Computational Materials"],
     image: "/media/people-overview.jpg",
+    posterImage: "/media/microstructure-sem.jpg",
+    socialLinks: {
+      orcid: "https://orcid.org/0000-0001-9094-0538",
+      website: "https://www.iitkgp.ac.in/department/MT",
+    },
     selectedPublications: [
       {
         title: "High-throughput DFT screening of MXene electrocatalysts for water splitting",
@@ -273,6 +308,7 @@ export const FACULTY_DATA: FacultyMember[] = [
     ],
     areasOfSpecialization: ["Electronic Materials", "Processing & Modelling"],
     image: "/media/people-overview.jpg",
+    posterImage: "/media/facilities-advanced.jpg",
     selectedPublications: [
       {
         title: "Interfacial reaction and shear reliability of nano-composite solder joints",
@@ -282,6 +318,43 @@ export const FACULTY_DATA: FacultyMember[] = [
     ],
     coursesTaught: ["Electronic Materials & Devices", "Composite Materials"],
     laboratories: ["Electronic Packaging and Microjoining Lab"],
+  },
+  {
+    id: "sumantra-mandal",
+    slug: "sumantra-mandal",
+    name: "Prof. Sumantra Mandal",
+    designation: "Professor & Group Leader (ADMERG)",
+    role: "faculty",
+    email: "sumantra.mandal@metal.iitkgp.ac.in",
+    phone: "+91-3222-283276",
+    office: "Department of Metallurgical & Materials Engg, IIT Kharagpur",
+    education: [
+      "Ph.D., Indira Gandhi Centre for Atomic Research (IGCAR) / HBNI",
+      "M.Tech., Metallurgical Engineering",
+      "B.E., Metallurgy",
+    ],
+    researchInterests: [
+      "Alloy Design & Microstructure Engineering",
+      "Austenitic Stainless Steels & Dynamic Recrystallization",
+      "Grain Boundary Engineering & Corrosion Mitigation",
+      "Atomistic Simulation & Machine Learning in Alloys",
+    ],
+    areasOfSpecialization: ["Physical Metallurgy", "Processing & Modelling"],
+    image: "/media/people-overview.jpg",
+    posterImage: "/media/hero-molten.jpg",
+    socialLinks: {
+      googleScholar: "https://scholar.google.co.in/citations?user=pAfjU4sAAAAJ&hl=en",
+      website: "https://www.admergiitkgp.com",
+    },
+    selectedPublications: [
+      {
+        title: "Grain boundary solute segregation and microstructure engineering in advanced austenitic stainless steels",
+        journal: "Acta Materialia",
+        year: 2024,
+      },
+    ],
+    coursesTaught: ["Physical Metallurgy", "Thermomechanical Processing of Alloys"],
+    laboratories: ["Alloy Design & Microstructure Engineering Research Group (ADMERG)"],
   },
   // Research Scholars & Staff samples
   {

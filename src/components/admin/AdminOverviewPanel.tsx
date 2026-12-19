@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Database, Cloud, Inbox, RefreshCw } from "lucide-react";
+import { Database, Cloud, Inbox, RefreshCw, HardDrive, Mail } from "lucide-react";
 import type { CmsResource } from "@/lib/admin-crud";
 
 interface OverviewData {
@@ -18,6 +18,10 @@ interface OverviewData {
     publications: number;
     inquiriesTotal: number;
     inquiriesNew: number;
+    studentsTotal?: number;
+    studentsPending?: number;
+    scholarsPublished?: number;
+    intakeForms?: number;
   };
   recentInquiries: Array<{
     id: string;
@@ -30,13 +34,17 @@ interface OverviewData {
   services: {
     database: boolean;
     cloudinary: boolean;
+    storageDriver?: "local" | "cloudinary" | "hybrid";
+    smtp?: boolean;
   };
 }
 
 export function AdminOverviewPanel({
   onNavigate,
+  onNavigateCustom,
 }: {
   onNavigate: (tab: CmsResource) => void;
+  onNavigateCustom?: (tab: "students" | "forms" | "accounts") => void;
 }) {
   const [data, setData] = useState<OverviewData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -93,7 +101,7 @@ export function AdminOverviewPanel({
         <div className="flex flex-wrap items-center gap-4">
           <span className="inline-flex items-center gap-2 text-xs font-semibold px-3 py-1.5 bg-emerald-50 border border-emerald-200 text-emerald-800">
             <Database className="w-3.5 h-3.5" />
-            Neon Postgres Connected
+            Database Connected
           </span>
           <span
             className={`inline-flex items-center gap-2 text-xs font-semibold px-3 py-1.5 border ${
@@ -104,8 +112,22 @@ export function AdminOverviewPanel({
           >
             <Cloud className="w-3.5 h-3.5" />
             {data.services.cloudinary
-              ? "Cloudinary Ready"
-              : "Cloudinary Not Configured"}
+              ? "Cloud Photo Backup Ready"
+              : "Local Photo Storage Only"}
+          </span>
+          <span className="inline-flex items-center gap-2 text-xs font-semibold px-3 py-1.5 border bg-slate-50 border-slate-200 text-slate-800">
+            <HardDrive className="w-3.5 h-3.5" />
+            Uploads: {(data.services.storageDriver ?? "local").toUpperCase()}
+          </span>
+          <span
+            className={`inline-flex items-center gap-2 text-xs font-semibold px-3 py-1.5 border ${
+              data.services.smtp
+                ? "bg-emerald-50 border-emerald-200 text-emerald-800"
+                : "bg-amber-50 border-amber-200 text-amber-800"
+            }`}
+          >
+            <Mail className="w-3.5 h-3.5" />
+            {data.services.smtp ? "Faculty Email OTP Active" : "Email OTP (Dev Mode)"}
           </span>
           <button
             onClick={() => onNavigate("inquiries")}
@@ -118,12 +140,61 @@ export function AdminOverviewPanel({
 
         <button
           onClick={() => void load()}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold border border-slate-300 hover:bg-slate-50 cursor-pointer"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-slate-900 cursor-pointer"
         >
           <RefreshCw className="w-3.5 h-3.5" />
           Refresh
         </button>
       </div>
+
+      {onNavigateCustom && (
+        <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <button
+            onClick={() => onNavigateCustom("students")}
+            className="bg-white border border-slate-200 p-4 text-left hover:border-amber-700 cursor-pointer"
+          >
+            <span className="text-[11px] font-mono uppercase tracking-wider text-slate-500 block">
+              Students Database
+            </span>
+            <span className="font-serif text-3xl text-slate-900 mt-1 block">
+              {data.counts.studentsTotal ?? 0}
+            </span>
+          </button>
+          <button
+            onClick={() => onNavigateCustom("students")}
+            className="bg-amber-50 border border-amber-200 p-4 text-left hover:border-amber-700 cursor-pointer"
+          >
+            <span className="text-[11px] font-mono uppercase tracking-wider text-amber-800 block">
+              Pending Reviews
+            </span>
+            <span className="font-serif text-3xl text-amber-900 mt-1 block">
+              {data.counts.studentsPending ?? 0}
+            </span>
+          </button>
+          <button
+            onClick={() => onNavigateCustom("students")}
+            className="bg-white border border-slate-200 p-4 text-left hover:border-amber-700 cursor-pointer"
+          >
+            <span className="text-[11px] font-mono uppercase tracking-wider text-slate-500 block">
+              Public Ph.D. Scholars
+            </span>
+            <span className="font-serif text-3xl text-slate-900 mt-1 block">
+              {data.counts.scholarsPublished ?? 0}
+            </span>
+          </button>
+          <button
+            onClick={() => onNavigateCustom("forms")}
+            className="bg-white border border-slate-200 p-4 text-left hover:border-amber-700 cursor-pointer"
+          >
+            <span className="text-[11px] font-mono uppercase tracking-wider text-slate-500 block">
+              Active Intake Forms
+            </span>
+            <span className="font-serif text-3xl text-slate-900 mt-1 block">
+              {data.counts.intakeForms ?? 0}
+            </span>
+          </button>
+        </div>
+      )}
 
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
         {cards.map((card) => (

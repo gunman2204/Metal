@@ -6,6 +6,7 @@ import {
   getFacultyMembers,
   getNewsItems,
   getNotablePublications,
+  getPublicScholars,
   getResearchAreas,
   getSponsoredProjects,
 } from "@/lib/cms";
@@ -17,6 +18,7 @@ export async function GET() {
   try {
     const [
       faculty,
+      scholars,
       research,
       projects,
       publications,
@@ -26,6 +28,7 @@ export async function GET() {
       news,
     ] = await Promise.all([
       getFacultyMembers(),
+      getPublicScholars(),
       getResearchAreas(),
       getSponsoredProjects(),
       getNotablePublications(),
@@ -61,6 +64,14 @@ export async function GET() {
         description: `${f.designation} · ${f.researchInterests.slice(0, 2).join(", ")}`,
         url: `/people/${f.slug}`,
         tags: [...f.researchInterests, ...f.areasOfSpecialization, f.role],
+      })),
+      ...scholars.map((s) => ({
+        id: `scholar-${s.id}`,
+        title: s.name,
+        category: "People" as const,
+        description: `Ph.D. Research Scholar (${s.batchYear})${s.supervisorName ? ` · Advisor: ${s.supervisorName}` : ""}`,
+        url: `/people/scholars/${s.id}`,
+        tags: [s.researchTopic ?? "", ...s.skillsOrInterests, "scholar", "phd"],
       })),
       ...research.map((r) => ({
         id: `research-${r.id}`,

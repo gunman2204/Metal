@@ -3,10 +3,15 @@ import {
   deleteCloudinaryImageByUrl,
   extractCloudinaryPublicId,
 } from "@/lib/cloudinary";
+import {
+  deleteLocalImageByUrl,
+  extractLocalUploadRelativePath,
+} from "@/lib/media-storage";
 
 async function isUrlStillReferenced(url: string): Promise<boolean> {
   const [
     facultyCount,
+    studentCount,
     facilityCount,
     researchCount,
     newsCount,
@@ -14,7 +19,12 @@ async function isUrlStillReferenced(url: string): Promise<boolean> {
     mediaCount,
     siteConfig,
   ] = await Promise.all([
-    prisma.facultyMember.count({ where: { image: url } }),
+    prisma.facultyMember.count({
+      where: { OR: [{ image: url }, { posterImage: url }] },
+    }),
+    prisma.student.count({
+      where: { OR: [{ image: url }, { posterImage: url }] },
+    }),
     prisma.laboratoryFacility.count({ where: { image: url } }),
     prisma.researchArea.count({ where: { image: url } }),
     prisma.newsItem.count({ where: { coverImage: url } }),
@@ -25,6 +35,7 @@ async function isUrlStillReferenced(url: string): Promise<boolean> {
 
   if (
     facultyCount > 0 ||
+    studentCount > 0 ||
     facilityCount > 0 ||
     researchCount > 0 ||
     newsCount > 0 ||
@@ -53,7 +64,8 @@ export async function cleanupOrphanedCloudinaryImages(
         (u): u is string =>
           typeof u === "string" &&
           u.length > 0 &&
-          extractCloudinaryPublicId(u) !== null
+          (extractCloudinaryPublicId(u) !== null ||
+            extractLocalUploadRelativePath(u) !== null)
       )
     )
   );
@@ -62,10 +74,14 @@ export async function cleanupOrphanedCloudinaryImages(
     try {
       const stillUsed = await isUrlStillReferenced(url);
       if (!stillUsed) {
-        await deleteCloudinaryImageByUrl(url);
+        if (extractLocalUploadRelativePath(url)) {
+          await deleteLocalImageByUrl(url);
+        } else {
+          await deleteCloudinaryImageByUrl(url);
+        }
       }
     } catch (error) {
-      console.error("Cloudinary cleanup check failed for", url, error);
+      console.error("Media cleanup check failed for", url, error);
     }
   }
 }

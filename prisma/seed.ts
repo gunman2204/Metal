@@ -1,4 +1,6 @@
 import {
+  ApprovalStatus,
+  AuthRole,
   CourseLevel,
   FacilityCategory,
   ImpactArea,
@@ -6,11 +8,14 @@ import {
   MediaType,
   NewsType,
   PersonRole,
+  PhotoSource,
   Prisma,
   PrismaClient,
   ProgramLevel,
+  StudentProgram,
 } from "@prisma/client";
 import { FACULTY_DATA } from "../src/content/faculty";
+import { STUDENT_SEED_DATA } from "../src/content/students";
 import { FACILITIES_DATA } from "../src/content/facilities";
 import { RESEARCH_PILLARS, SPONSORED_PROJECTS, NOTABLE_PUBLICATIONS } from "../src/content/research";
 import { SITE_CONFIG } from "../src/config/site";
@@ -144,10 +149,26 @@ async function main() {
     facilityByName.set(saved.name.toLowerCase(), saved.id);
   }
 
-  // 2. Seed Faculty Members
+  // 2. Seed Faculty Members (preserving any uploaded Cloudinary/local photos)
+  const existingFaculty = await prisma.facultyMember.findMany({
+    select: { slug: true, image: true, posterImage: true },
+  });
+  const existingMediaBySlug = new Map(
+    existingFaculty.map((f) => [f.slug, f])
+  );
   const facultyByName = new Map<string, string>();
+  const facultyBySlug = new Map<string, string>();
   for (let i = 0; i < FACULTY_DATA.length; i++) {
     const m = FACULTY_DATA[i];
+    const prevMedia = existingMediaBySlug.get(m.slug);
+    const preserveImage =
+      prevMedia?.image &&
+      (prevMedia.image.includes("res.cloudinary.com") ||
+        prevMedia.image.startsWith("/api/media/uploads/"))
+        ? prevMedia.image
+        : m.image;
+    const preservePoster = prevMedia?.posterImage || m.posterImage || null;
+
     const saved = await prisma.facultyMember.upsert({
       where: { slug: m.slug },
       update: {
@@ -157,8 +178,11 @@ async function main() {
         email: m.email,
         phone: m.phone ?? null,
         office: m.office ?? null,
-        image: m.image,
+        image: preserveImage,
+        posterImage: preservePoster,
         profileUrl: m.profileUrl ?? null,
+        linkedinId: m.linkedinId ?? null,
+        socialLinks: (m.socialLinks ?? {}) as Prisma.InputJsonValue,
         sortOrder: i,
         education: {
           deleteMany: {},
@@ -217,7 +241,10 @@ async function main() {
         phone: m.phone ?? null,
         office: m.office ?? null,
         image: m.image,
+        posterImage: m.posterImage ?? null,
         profileUrl: m.profileUrl ?? null,
+        linkedinId: m.linkedinId ?? null,
+        socialLinks: (m.socialLinks ?? {}) as Prisma.InputJsonValue,
         sortOrder: i,
         education: {
           create: m.education.map((deg, idx) => ({
@@ -262,6 +289,7 @@ async function main() {
       },
     });
     facultyByName.set(saved.name.toLowerCase(), saved.id);
+    facultyBySlug.set(saved.slug, saved.id);
   }
 
   // 3. Seed Research Pillars
@@ -545,26 +573,10 @@ async function main() {
     });
   }
 
-  // 11. Seed Site Settings
+  // 11. Seed Site Settings (preserve custom uploaded settings on re-seed)
   await prisma.siteSetting.upsert({
     where: { key: "site_config" },
-    update: {
-      value: {
-        name: SITE_CONFIG.name,
-        shortName: SITE_CONFIG.shortName,
-        email: SITE_CONFIG.contact.email,
-        hodEmail: SITE_CONFIG.contact.hodEmail,
-        phone: SITE_CONFIG.contact.phone,
-        heroHeadline: "Materials that define the future.",
-        heroSubtitle:
-          "Advancing the science, engineering, and discovery of metals, alloys, and futuristic materials since 1954.",
-        heroImage: "/media/hero-molten.jpg",
-        facilitiesBannerImage: "/media/facilities-advanced.jpg",
-        legacyImage: "/media/legacy-foundry.jpg",
-        aboutHeroImage: "/media/building_image.jpeg",
-        spotlightImage: "/media/research-spotlight.jpg",
-      },
-    },
+    update: {},
     create: {
       key: "site_config",
       value: {
@@ -591,6 +603,132 @@ async function main() {
     create: {
       key: "homepage_sections",
       value: HOMEPAGE_SECTIONS as unknown as Prisma.InputJsonValue,
+    },
+  });
+
+  // 12. Seed Students & Research Scholars across cohorts
+  for (let i = 0; i < STUDENT_SEED_DATA.length; i++) {
+    const s = STUDENT_SEED_DATA[i];
+    const supervisorId = s.supervisorSlug
+      ? facultyBySlug.get(s.supervisorSlug) ?? null
+      : null;
+    const isPublic = s.programType === "PHD_SCHOLAR" && s.isPublished;
+
+    await prisma.student.upsert({
+      where: { rollNumber: s.rollNumber },
+      update: {
+        name: s.name,
+        email: s.email,
+        programType: s.programType as StudentProgram,
+        batchYear: s.batchYear,
+        hallOfResidence: s.hallOfResidence ?? null,
+        fellowshipType: s.fellowshipType ?? null,
+        researchTopic: s.researchTopic ?? null,
+        thesisTitle: s.thesisTitle ?? null,
+        bio: s.bio ?? null,
+        skillsOrInterests: s.skillsOrInterests,
+        image: s.image,
+        posterImage: s.posterImage ?? null,
+        photoSource: PhotoSource.EXTERNAL,
+        socialLinks: (s.socialLinks ?? {}) as Prisma.InputJsonValue,
+        supervisorId,
+        isPublished: isPublic,
+        approvalStatus: ApprovalStatus.APPROVED,
+        sortOrder: i,
+      },
+      create: {
+        rollNumber: s.rollNumber,
+        name: s.name,
+        email: s.email,
+        programType: s.programType as StudentProgram,
+        batchYear: s.batchYear,
+        hallOfResidence: s.hallOfResidence ?? null,
+        fellowshipType: s.fellowshipType ?? null,
+        researchTopic: s.researchTopic ?? null,
+        thesisTitle: s.thesisTitle ?? null,
+        bio: s.bio ?? null,
+        skillsOrInterests: s.skillsOrInterests,
+        image: s.image,
+        posterImage: s.posterImage ?? null,
+        photoSource: PhotoSource.EXTERNAL,
+        socialLinks: (s.socialLinks ?? {}) as Prisma.InputJsonValue,
+        supervisorId,
+        isPublished: isPublic,
+        approvalStatus: ApprovalStatus.APPROVED,
+        sortOrder: i,
+      },
+    });
+  }
+
+  // 13. Provision FacultyAccount logins for all seeded FACULTY profiles
+  const allFaculty = await prisma.facultyMember.findMany({
+    where: { role: PersonRole.FACULTY },
+    select: { id: true, email: true },
+  });
+  for (const f of allFaculty) {
+    const cleanEmail = f.email.trim().toLowerCase();
+    if (!cleanEmail) continue;
+    const existingAccount = await prisma.facultyAccount.findFirst({
+      where: {
+        OR: [{ facultyMemberId: f.id }, { email: cleanEmail }],
+      },
+    });
+    if (existingAccount) {
+      await prisma.facultyAccount.update({
+        where: { id: existingAccount.id },
+        data: {
+          email: cleanEmail,
+          facultyMemberId: f.id,
+        },
+      });
+    } else {
+      await prisma.facultyAccount.create({
+        data: {
+          email: cleanEmail,
+          role: AuthRole.FACULTY,
+          facultyMemberId: f.id,
+          isActive: true,
+        },
+      });
+    }
+  }
+
+  // 14. Seed default Student Intake Forms
+  await prisma.studentIntakeForm.upsert({
+    where: { token: "mme-phd-scholars-intake" },
+    update: {},
+    create: {
+      token: "mme-phd-scholars-intake",
+      title: "Ph.D. Research Scholars Profile Collection",
+      description:
+        "Submit your doctoral research topic, portrait photo, cover banner, and Google Scholar / ORCID / LinkedIn handles.",
+      issuedByRole: AuthRole.ADMIN,
+      allowedPrograms: [StudentProgram.PHD_SCHOLAR],
+      requireKgpEmail: true,
+      autoApprove: false,
+      isActive: true,
+    },
+  });
+
+  await prisma.studentIntakeForm.upsert({
+    where: { token: "mme-student-directory-2026" },
+    update: {},
+    create: {
+      token: "mme-student-directory-2026",
+      title: "Department Student Directory Form (UG / PG / Dual Degree / 5-Year)",
+      description:
+        "Submit your academic batch details for the internal department records.",
+      issuedByRole: AuthRole.ADMIN,
+      allowedPrograms: [
+        StudentProgram.UG,
+        StudentProgram.PG,
+        StudentProgram.FIVE_YEAR,
+        StudentProgram.DUAL_DEGREE,
+      ],
+      defaultBatchYear: "2026",
+      requireKgpEmail: true,
+      autoApprove: false,
+      isActive: true,
     },
   });
 

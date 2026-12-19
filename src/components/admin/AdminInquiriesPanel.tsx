@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import { Trash2, Save } from "lucide-react";
+import { apiMutate } from "@/lib/api-client";
 import type { ContactInquiryItem } from "@/types";
 
 export function AdminInquiriesPanel() {
@@ -47,13 +48,9 @@ export function AdminInquiriesPanel() {
 
   async function saveInquiry(id: string) {
     setFeedback(null);
-    const res = await fetch(`/api/admin/inquiries/${id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        status: statuses[id],
-        adminNote: notes[id],
-      }),
+    const res = await apiMutate(`/api/admin/inquiries/${id}`, "PATCH", {
+      status: statuses[id],
+      adminNote: notes[id],
     });
     if (res.ok) {
       setFeedback("Inquiry updated.");
@@ -63,9 +60,7 @@ export function AdminInquiriesPanel() {
 
   async function deleteInquiry(id: string) {
     if (!window.confirm("Delete this inquiry permanently?")) return;
-    const res = await fetch(`/api/admin/inquiries/${id}`, {
-      method: "DELETE",
-    });
+    const res = await apiMutate(`/api/admin/inquiries/${id}`, "DELETE");
     if (res.ok) {
       setFeedback("Inquiry deleted.");
       await load();

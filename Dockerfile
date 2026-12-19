@@ -52,6 +52,8 @@ COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 COPY --from=builder /app/prisma ./prisma
 
+RUN mkdir -p /app/storage/uploads && chown -R nextjs:nodejs /app/storage
+
 USER nextjs
 
 EXPOSE 3000

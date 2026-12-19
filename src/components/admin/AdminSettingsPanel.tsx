@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { ArrowUp, ArrowDown, Save } from "lucide-react";
+import { apiMutate } from "@/lib/api-client";
 import { CloudinaryImageUpload } from "@/components/admin/CloudinaryImageUpload";
 import type { HomepageSectionConfig, SiteConfigData } from "@/types";
 
@@ -49,17 +50,11 @@ export function AdminSettingsPanel() {
     setMsg(null);
     try {
       await Promise.all([
-        fetch("/api/admin/settings/site_config", {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ value: siteConfig }),
+        apiMutate("/api/admin/settings/site_config", "PATCH", {
+          value: siteConfig,
         }),
-        fetch("/api/admin/settings/homepage_sections", {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            value: sections.map((sec, idx) => ({ ...sec, order: idx + 1 })),
-          }),
+        apiMutate("/api/admin/settings/homepage_sections", "PATCH", {
+          value: sections.map((sec, idx) => ({ ...sec, order: idx + 1 })),
         }),
       ]);
       setMsg("Site settings and homepage layout saved & revalidated.");
