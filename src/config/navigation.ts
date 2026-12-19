@@ -148,7 +148,17 @@ export const MAIN_NAVIGATION: NavItem[] = [
         href: "/facilities#virtual-tour",
         description: "Curated video demonstrations and photographic tours",
       },
+      {
+        title: "Room Allotment & Calendar",
+        href: "/rooms",
+        description: "Conference rooms, seminar halls, and faculty booking calendar",
+      },
     ],
+  },
+  {
+    title: "Rooms",
+    href: "/rooms",
+    description: "Book seminar halls, classrooms, and conference rooms",
   },
   {
     title: "News",

@@ -1,6 +1,7 @@
 import {
   ApprovalStatus,
   AuthRole,
+  BookingStatus,
   CourseLevel,
   FacilityCategory,
   ImpactArea,
@@ -12,10 +13,12 @@ import {
   Prisma,
   PrismaClient,
   ProgramLevel,
+  RoomType,
   StudentProgram,
 } from "@prisma/client";
 import { FACULTY_DATA } from "../src/content/faculty";
 import { STUDENT_SEED_DATA } from "../src/content/students";
+import { INITIAL_ROOMS } from "../src/content/rooms";
 import { FACILITIES_DATA } from "../src/content/facilities";
 import { RESEARCH_PILLARS, SPONSORED_PROJECTS, NOTABLE_PUBLICATIONS } from "../src/content/research";
 import { SITE_CONFIG } from "../src/config/site";
@@ -731,6 +734,152 @@ async function main() {
       isActive: true,
     },
   });
+
+  // 14. Seed Department Rooms & Initial Calendar Bookings
+  const roomIdByCode = new Map<string, string>();
+  for (const r of INITIAL_ROOMS) {
+    const upsertedRoom = await prisma.room.upsert({
+      where: { code: r.code },
+      update: {
+        name: r.name,
+        building: r.building,
+        floor: r.floor,
+        capacity: r.capacity,
+        roomType: r.roomType as RoomType,
+        amenities: r.amenities,
+        description: r.description,
+        image: r.image ?? null,
+        requiresApproval: r.requiresApproval,
+        isActive: r.isActive,
+        sortOrder: r.sortOrder,
+      },
+      create: {
+        code: r.code,
+        name: r.name,
+        building: r.building,
+        floor: r.floor,
+        capacity: r.capacity,
+        roomType: r.roomType as RoomType,
+        amenities: r.amenities,
+        description: r.description,
+        image: r.image ?? null,
+        requiresApproval: r.requiresApproval,
+        isActive: r.isActive,
+        sortOrder: r.sortOrder,
+      },
+    });
+    roomIdByCode.set(r.code, upsertedRoom.id);
+  }
+
+  const existingBookingCount = await prisma.roomBooking.count();
+  if (existingBookingCount === 0) {
+    const formatDateOffset = (days: number) => {
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    };
+
+    const sbsId = facultyBySlug.get("shiv-brat-singh") ?? null;
+    const indraniId = facultyBySlug.get("indrani-sen") ?? null;
+    const sankhaId = facultyBySlug.get("sankha-mukherjee") ?? null;
+
+    const sh1Id = roomIdByCode.get("MME-SH1");
+    const cr101Id = roomIdByCode.get("MME-CR101");
+    const confId = roomIdByCode.get("MME-CONF");
+    const sem2Id = roomIdByCode.get("MME-SEM2");
+
+    const sampleBookings = [
+      sh1Id
+        ? {
+            roomId: sh1Id,
+            facultyId: sbsId,
+            bookedByEmail: "sbs22@metal.iitkgp.ac.in",
+            bookedByName: "Prof. Shiv Brat Singh",
+            bookedByRole: AuthRole.FACULTY,
+            title: "Department Research Colloquium: High-Entropy Steels",
+            purposeCategory: "SEMINAR",
+            bookingDate: formatDateOffset(0),
+            startTime: "11:00",
+            endTime: "12:30",
+            attendeesCount: 85,
+            notes: "Dual projector & collar microphone setup requested.",
+            status: BookingStatus.CONFIRMED,
+          }
+        : null,
+      cr101Id
+        ? {
+            roomId: cr101Id,
+            facultyId: indraniId,
+            bookedByEmail: "indrani.sen@metal.iitkgp.ac.in",
+            bookedByName: "Prof. Indrani Sen",
+            bookedByRole: AuthRole.FACULTY,
+            title: "MT3001 Mechanical Behaviour of Materials — Lecture",
+            purposeCategory: "LECTURE",
+            bookingDate: formatDateOffset(0),
+            startTime: "14:00",
+            endTime: "15:30",
+            attendeesCount: 64,
+            status: BookingStatus.CONFIRMED,
+          }
+        : null,
+      sh1Id
+        ? {
+            roomId: sh1Id,
+            facultyId: sankhaId,
+            bookedByEmail: "sankha@metal.iitkgp.ac.in",
+            bookedByName: "Prof. Sankha Mukherjee",
+            bookedByRole: AuthRole.FACULTY,
+            title: "Ph.D. Open Defense: Atomistic Simulation of Ti-Al Alloys",
+            purposeCategory: "THESIS_DEFENSE",
+            bookingDate: formatDateOffset(1),
+            startTime: "15:00",
+            endTime: "17:00",
+            attendeesCount: 50,
+            notes: "External examiner joining via hybrid conferencing.",
+            status: BookingStatus.PENDING,
+          }
+        : null,
+      confId
+        ? {
+            roomId: confId,
+            facultyId: null,
+            bookedByEmail: "admin@metal.iitkgp.ac.in",
+            bookedByName: "Department Administrator",
+            bookedByRole: AuthRole.ADMIN,
+            title: "Department Faculty Board (DFB) Monthly Review",
+            purposeCategory: "MEETING",
+            bookingDate: formatDateOffset(2),
+            startTime: "16:00",
+            endTime: "17:30",
+            attendeesCount: 20,
+            status: BookingStatus.CONFIRMED,
+          }
+        : null,
+      sem2Id
+        ? {
+            roomId: sem2Id,
+            facultyId: indraniId,
+            bookedByEmail: "indrani.sen@metal.iitkgp.ac.in",
+            bookedByName: "Prof. Indrani Sen",
+            bookedByRole: AuthRole.FACULTY,
+            title: "EBSD & Fatigue Group Weekly Review",
+            purposeCategory: "MEETING",
+            bookingDate: formatDateOffset(1),
+            startTime: "10:00",
+            endTime: "11:30",
+            attendeesCount: 14,
+            status: BookingStatus.CONFIRMED,
+          }
+        : null,
+    ].filter((b): b is NonNullable<typeof b> => b !== null);
+
+    if (sampleBookings.length > 0) {
+      await prisma.roomBooking.createMany({ data: sampleBookings });
+    }
+  }
 
   console.log("Database seed completed successfully.");
 }

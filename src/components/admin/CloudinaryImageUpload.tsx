@@ -24,6 +24,7 @@ interface CloudinaryImageUploadProps {
     | "research"
     | "alumni"
     | "media"
+    | "rooms"
     | "general"
     | "posters";
 }

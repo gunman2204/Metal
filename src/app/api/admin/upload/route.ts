@@ -15,6 +15,7 @@ const ALLOWED_FOLDERS = new Set([
   "research",
   "alumni",
   "media",
+  "rooms",
   "general",
   "posters",
 ]);

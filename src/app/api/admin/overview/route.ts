@@ -1,5 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { ApprovalStatus, InquiryStatus, StudentProgram } from "@prisma/client";
+import {
+  ApprovalStatus,
+  BookingStatus,
+  InquiryStatus,
+  StudentProgram,
+} from "@prisma/client";
 import { isAdminRequest } from "@/lib/admin-auth";
 import { isCloudinaryConfigured } from "@/lib/cloudinary";
 import { getStorageDriver } from "@/lib/media-storage";
@@ -31,6 +36,8 @@ export async function GET(request: NextRequest) {
       studentsPending,
       scholarsPublished,
       intakeForms,
+      roomsCount,
+      roomBookingsPending,
       recentInquiries,
     ] = await Promise.all([
       prisma.facultyMember.count(),
@@ -55,6 +62,8 @@ export async function GET(request: NextRequest) {
         },
       }),
       prisma.studentIntakeForm.count({ where: { isActive: true } }),
+      prisma.room.count({ where: { isActive: true } }),
+      prisma.roomBooking.count({ where: { status: BookingStatus.PENDING } }),
       prisma.contactInquiry.findMany({
         orderBy: { createdAt: "desc" },
         take: 5,
@@ -88,6 +97,8 @@ export async function GET(request: NextRequest) {
         studentsPending,
         scholarsPublished,
         intakeForms,
+        roomsCount,
+        roomBookingsPending,
       },
       recentInquiries,
       services: {

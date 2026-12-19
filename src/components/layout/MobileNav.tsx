@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { X, ChevronDown, Search, ExternalLink } from "lucide-react";
@@ -42,13 +43,24 @@ export function MobileNav({ isOpen, onClose, onOpenSearch }: MobileNavProps) {
           >
             {/* Header bar inside mobile nav */}
             <div className="flex items-center justify-between px-5 py-4 border-b border-token-subtle bg-surface-elevated">
-              <div>
-                <span className="block font-sans text-xs font-bold tracking-[0.14em] text-token-accent uppercase">
-                  IIT KHARAGPUR
-                </span>
-                <span className="block font-sans text-xs font-medium tracking-[0.08em] text-token-primary uppercase mt-0.5">
-                  Metallurgical & Materials Engg
-                </span>
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 bg-white border border-token-subtle p-1 flex items-center justify-center shrink-0">
+                  <Image
+                    src="/media/iitkgp-logo.svg"
+                    alt="IIT Kharagpur Crest"
+                    width={28}
+                    height={28}
+                    className="w-full h-full object-contain"
+                  />
+                </div>
+                <div>
+                  <span className="block font-sans text-xs font-bold tracking-[0.14em] text-token-accent uppercase">
+                    IIT KHARAGPUR
+                  </span>
+                  <span className="block font-sans text-xs font-medium tracking-[0.08em] text-token-primary uppercase mt-0.5">
+                    Metallurgical & Materials Engg
+                  </span>
+                </div>
               </div>
               <button
                 onClick={onClose}

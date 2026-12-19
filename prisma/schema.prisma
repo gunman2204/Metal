@@ -93,6 +93,21 @@ enum PhotoSource {
   EXTERNAL
 }
 
+enum RoomType {
+  SEMINAR_HALL
+  CLASSROOM
+  CONFERENCE_ROOM
+  MEETING_ROOM
+  LAB_DISCUSSION
+}
+
+enum BookingStatus {
+  CONFIRMED
+  PENDING
+  CANCELLED
+  REJECTED
+}
+
 model FacultyMember {
   id          String      @id @default(cuid())
   slug        String      @unique
@@ -124,6 +139,7 @@ model FacultyMember {
   supervisedStudents    Student[]                @relation("PrimarySupervisor")
   coSupervisedStudents  Student[]                @relation("CoSupervisor")
   issuedForms           StudentIntakeForm[]
+  roomBookings          RoomBooking[]
 
   @@index([isPublished, role, sortOrder])
   @@index([role, sortOrder])
@@ -536,4 +552,52 @@ model Student {
   @@index([supervisorId, programType, approvalStatus])
   @@index([batchYear, programType])
   @@index([name])
+}
+
+model Room {
+  id               String        @id @default(cuid())
+  code             String        @unique
+  name             String
+  building         String        @default("MME Main Building")
+  floor            String?
+  capacity         Int           @default(30)
+  roomType         RoomType      @default(CLASSROOM)
+  amenities        String[]      @default([])
+  description      String?
+  image            String?
+  requiresApproval Boolean       @default(false)
+  isActive         Boolean       @default(true)
+  sortOrder        Int           @default(0)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  bookings RoomBooking[]
+
+  @@index([isActive, sortOrder])
+  @@index([roomType, isActive])
+}
+
+model RoomBooking {
+  id              String         @id @default(cuid())
+  roomId          String
+  room            Room           @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  facultyId       String?
+  faculty         FacultyMember? @relation(fields: [facultyId], references: [id], onDelete: SetNull)
+  bookedByEmail   String
+  bookedByName    String
+  bookedByRole    AuthRole       @default(FACULTY)
+  title           String
+  purposeCategory String         @default("SEMINAR")
+  bookingDate     String
+  startTime       String
+  endTime         String
+  attendeesCount  Int?
+  notes           String?
+  status          BookingStatus  @default(CONFIRMED)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  @@index([roomId, bookingDate, status])
+  @@index([facultyId, bookingDate])
+  @@index([bookingDate, startTime])
 }

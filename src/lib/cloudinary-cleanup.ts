@@ -12,6 +12,7 @@ async function isUrlStillReferenced(url: string): Promise<boolean> {
   const [
     facultyCount,
     studentCount,
+    roomCount,
     facilityCount,
     researchCount,
     newsCount,
@@ -25,6 +26,7 @@ async function isUrlStillReferenced(url: string): Promise<boolean> {
     prisma.student.count({
       where: { OR: [{ image: url }, { posterImage: url }] },
     }),
+    prisma.room.count({ where: { image: url } }),
     prisma.laboratoryFacility.count({ where: { image: url } }),
     prisma.researchArea.count({ where: { image: url } }),
     prisma.newsItem.count({ where: { coverImage: url } }),
@@ -36,6 +38,7 @@ async function isUrlStillReferenced(url: string): Promise<boolean> {
   if (
     facultyCount > 0 ||
     studentCount > 0 ||
+    roomCount > 0 ||
     facilityCount > 0 ||
     researchCount > 0 ||
     newsCount > 0 ||

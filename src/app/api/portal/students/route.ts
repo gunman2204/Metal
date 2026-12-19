@@ -3,7 +3,7 @@ import { ApprovalStatus, StudentProgram } from "@prisma/client";
 import { getSessionFromRequest } from "@/lib/admin-auth";
 import { prisma } from "@/lib/prisma";
 import {
-  listStudents,
+  listStudentsPaginated,
   toStudentProgram,
   upsertStudentRecord,
 } from "@/lib/student-service";
@@ -23,13 +23,18 @@ export async function GET(request: NextRequest) {
         ? session.facultyId || "__none__"
         : sp.get("supervisorId") || undefined;
 
-    const [items, facultyList] = await Promise.all([
-      listStudents({
+    const pageParam = Number(sp.get("page") || "1");
+    const pageSizeParam = Number(sp.get("pageSize") || "25");
+
+    const [paginated, facultyList] = await Promise.all([
+      listStudentsPaginated({
         supervisorId,
         programType: sp.get("programType") || undefined,
         approvalStatus: sp.get("approvalStatus") || undefined,
         batchYear: sp.get("batchYear") || undefined,
         search: sp.get("search") || undefined,
+        page: Number.isFinite(pageParam) ? pageParam : 1,
+        pageSize: Number.isFinite(pageSizeParam) ? pageSizeParam : 25,
       }),
       prisma.facultyMember.findMany({
         where: { role: "FACULTY" },
@@ -40,7 +45,9 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({
       ok: true,
-      items,
+      items: paginated.items,
+      pagination: paginated.pagination,
+      facets: paginated.facets,
       facultyList,
       role: session.role,
       facultyId: session.facultyId ?? null,

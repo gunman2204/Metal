@@ -1,14 +1,17 @@
 /**
  * HOMEPAGE SECTION REGISTRY
- *
- * Allows reordering, toggling, or reconfiguring homepage sections
- * cleanly without altering presentation components.
+ * Streamlined to 4 focused sections by default so visitors quickly reach key portals without redundancy.
  */
 
 export interface HomepageSectionItem {
   id: string;
   type:
     | "hero"
+    | "about-news"
+    | "map-tour"
+    | "about-tour"
+    | "news-events"
+    | "marquee"
     | "explore"
     | "research-spotlight"
     | "legacy"
@@ -16,9 +19,7 @@ export interface HomepageSectionItem {
     | "people"
     | "academics"
     | "facilities"
-    | "videos"
-    | "news-events"
-    | "marquee";
+    | "videos";
   title: string;
   telemetry: string;
   theme: "light" | "dark" | "overlay";
@@ -30,100 +31,37 @@ export const HOMEPAGE_SECTIONS: HomepageSectionItem[] = [
   {
     id: "hero",
     type: "hero",
-    title: "Engineering the materials of tomorrow.",
+    title: "Hero Carousel & Notices Ribbon",
     telemetry: "WELCOME",
     theme: "dark",
     enabled: true,
     order: 1,
   },
   {
-    id: "news-events",
-    type: "news-events",
-    title: "News & Events",
-    telemetry: "LATEST BULLETINS",
+    id: "about-news",
+    type: "about-news",
+    title: "About Department & Latest News",
+    telemetry: "OUR STORY & BULLETINS",
     theme: "light",
     enabled: true,
-    order: 2, // Shifted directly below Hero for prompt academic visibility
+    order: 2,
   },
   {
-    id: "explore",
-    type: "explore",
-    title: "Explore the department",
-    telemetry: "DISCOVER",
+    id: "map-tour",
+    type: "map-tour",
+    title: "Campus Location Map & Department Tour Video",
+    telemetry: "VISIT & VIRTUAL TOUR",
     theme: "light",
     enabled: true,
     order: 3,
   },
   {
-    id: "research-spotlight",
-    type: "research-spotlight",
-    title: "Small structures. Extraordinary possibilities.",
-    telemetry: "RESEARCH SPOTLIGHT",
-    theme: "dark",
-    enabled: true,
-    order: 4,
-  },
-  {
-    id: "legacy",
-    type: "legacy",
-    title: "A legacy of discovery.",
-    telemetry: "OUR STORY",
-    theme: "light",
-    enabled: true,
-    order: 5,
-  },
-  {
-    id: "research-pillars",
-    type: "research-pillars",
-    title: "Research that shapes what comes next.",
-    telemetry: "RESEARCH PILLARS",
-    theme: "dark",
-    enabled: true,
-    order: 6,
-  },
-  {
-    id: "people",
-    type: "people",
-    title: "Our People",
-    telemetry: "OUR PEOPLE",
-    theme: "light",
-    enabled: true,
-    order: 7,
-  },
-  {
-    id: "academics",
-    type: "academics",
-    title: "Academics",
-    telemetry: "ACADEMICS",
-    theme: "light",
-    enabled: true,
-    order: 8,
-  },
-  {
-    id: "facilities",
-    type: "facilities",
-    title: "Inside the science.",
-    telemetry: "FACILITIES",
-    theme: "dark",
-    enabled: true,
-    order: 9,
-  },
-  {
-    id: "videos",
-    type: "videos",
-    title: "See research in motion.",
-    telemetry: "MEDIA & TOURS",
-    theme: "light",
-    enabled: true,
-    order: 10,
-  },
-  {
     id: "marquee",
     type: "marquee",
-    title: "Department Focus Domains",
+    title: "Department Research Focus Strip",
     telemetry: "THRUSTS",
     theme: "light",
     enabled: true,
-    order: 11,
+    order: 4,
   },
 ];

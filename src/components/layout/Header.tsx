@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
@@ -60,29 +61,22 @@ export function Header() {
               className="group flex items-center gap-3.5 focus-ring rounded-none pr-4"
               aria-label="Department of Metallurgical and Materials Engineering, IIT Kharagpur Homepage"
             >
-              {/* Emblem / Logo Mark Slot */}
-              <div className={`w-9 h-9 sm:w-10 sm:h-10 relative flex items-center justify-center border transition-colors shrink-0 ${
-                isTransparent
-                  ? "border-white/30 bg-white/10 group-hover:border-white"
-                  : "border-token-accent/40 bg-token-accent/10 group-hover:border-token-accent group-hover:bg-token-accent/15"
-              }`}>
-                <svg
-                  viewBox="0 0 36 36"
-                  className={`w-5 h-5 sm:w-6 sm:h-6 transition-colors ${
-                    isTransparent ? "text-white" : "text-token-accent"
-                  }`}
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  aria-hidden="true"
-                >
-                  {/* Stylized metallurgical crystal lattice & torch emblem */}
-                  <polygon points="18,3 32,11 32,25 18,33 4,25 4,11" stroke="currentColor" fill="none" opacity="0.9" />
-                  <line x1="18" y1="3" x2="18" y2="33" stroke="currentColor" opacity="0.5" />
-                  <line x1="4" y1="11" x2="32" y2="25" stroke="currentColor" opacity="0.5" />
-                  <line x1="4" y1="25" x2="32" y2="11" stroke="currentColor" opacity="0.5" />
-                  <circle cx="18" cy="18" r="3.5" fill="currentColor" opacity="0.9" />
-                </svg>
+              {/* IIT Kharagpur Official Crest Emblem */}
+              <div
+                className={`w-10 h-10 sm:w-11 sm:h-11 relative flex items-center justify-center border p-1 transition-all shrink-0 ${
+                  isTransparent
+                    ? "border-white/30 bg-white/95 group-hover:border-white shadow-sm"
+                    : "border-token-accent/35 bg-white group-hover:border-token-accent shadow-xs"
+                }`}
+              >
+                <Image
+                  src="/media/iitkgp-logo.svg"
+                  alt="IIT Kharagpur Emblem"
+                  width={36}
+                  height={36}
+                  className="w-full h-full object-contain"
+                  priority
+                />
               </div>
 
               <div className="flex flex-col">
@@ -101,7 +95,7 @@ export function Header() {
 
             {/* Desktop Navigation Links */}
             <nav
-              className="hidden lg:flex items-center space-x-8"
+              className="hidden lg:flex items-center space-x-6 xl:space-x-7"
               aria-label="Main Navigation"
             >
               {MAIN_NAVIGATION.map((item) => {

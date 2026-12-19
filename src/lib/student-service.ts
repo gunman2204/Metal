@@ -156,13 +156,13 @@ function formatStudentRow(row: {
   };
 }
 
-export async function listStudents(filters?: {
+function buildStudentWhere(filters?: {
   supervisorId?: string;
   programType?: string;
   approvalStatus?: string;
   batchYear?: string;
   search?: string;
-}): Promise<StudentItem[]> {
+}): Prisma.StudentWhereInput {
   const where: Prisma.StudentWhereInput = {};
 
   if (filters?.supervisorId) {
@@ -196,9 +196,20 @@ export async function listStudents(filters?: {
       : [searchCond];
   }
 
+  return where;
+}
+
+export async function listStudents(filters?: {
+  supervisorId?: string;
+  programType?: string;
+  approvalStatus?: string;
+  batchYear?: string;
+  search?: string;
+}): Promise<StudentItem[]> {
+  const where = buildStudentWhere(filters);
   const rows = await prisma.student.findMany({
     where,
-    orderBy: [{ sortOrder: "asc" }, { batchYear: "desc" }, { name: "asc" }],
+    orderBy: [{ batchYear: "desc" }, { sortOrder: "asc" }, { name: "asc" }],
     include: {
       supervisor: { select: { id: true, name: true, slug: true } },
       coSupervisor: { select: { id: true, name: true } },
@@ -206,6 +217,109 @@ export async function listStudents(filters?: {
   });
 
   return rows.map(formatStudentRow);
+}
+
+export interface PaginatedStudentsResult {
+  items: StudentItem[];
+  pagination: {
+    page: number;
+    pageSize: number;
+    totalCount: number;
+    totalPages: number;
+  };
+  facets: {
+    totalAll: number;
+    pendingCount: number;
+    byProgram: Record<StudentProgramType, number>;
+    years: Array<{ year: string; count: number }>;
+  };
+}
+
+export async function listStudentsPaginated(filters?: {
+  supervisorId?: string;
+  programType?: string;
+  approvalStatus?: string;
+  batchYear?: string;
+  search?: string;
+  page?: number;
+  pageSize?: number;
+}): Promise<PaginatedStudentsResult> {
+  const pageSize = Math.min(200, Math.max(1, Number(filters?.pageSize ?? 25)));
+  const requestedPage = Math.max(1, Number(filters?.page ?? 1));
+
+  const where = buildStudentWhere(filters);
+  const scopeWhere = buildStudentWhere({ supervisorId: filters?.supervisorId });
+  const yearScopeWhere = buildStudentWhere({
+    supervisorId: filters?.supervisorId,
+    programType: filters?.programType,
+  });
+
+  const [totalCount, programGroups, pendingCount, yearGroups] =
+    await Promise.all([
+      prisma.student.count({ where }),
+      prisma.student.groupBy({
+        by: ["programType"],
+        where: scopeWhere,
+        _count: { _all: true },
+      }),
+      prisma.student.count({
+        where: { ...scopeWhere, approvalStatus: ApprovalStatus.PENDING_REVIEW },
+      }),
+      prisma.student.groupBy({
+        by: ["batchYear"],
+        where: yearScopeWhere,
+        _count: { _all: true },
+      }),
+    ]);
+
+  const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
+  const safePage = Math.min(requestedPage, totalPages);
+
+  const rows = await prisma.student.findMany({
+    where,
+    orderBy: [{ batchYear: "desc" }, { sortOrder: "asc" }, { name: "asc" }],
+    skip: (safePage - 1) * pageSize,
+    take: pageSize,
+    include: {
+      supervisor: { select: { id: true, name: true, slug: true } },
+      coSupervisor: { select: { id: true, name: true } },
+    },
+  });
+
+  const byProgram: Record<StudentProgramType, number> = {
+    UG: 0,
+    PG: 0,
+    FIVE_YEAR: 0,
+    DUAL_DEGREE: 0,
+    PHD_SCHOLAR: 0,
+  };
+  let totalAll = 0;
+  for (const g of programGroups) {
+    const prog = g.programType as StudentProgramType;
+    byProgram[prog] = g._count._all;
+    totalAll += g._count._all;
+  }
+
+  const years = yearGroups
+    .filter((y) => y.batchYear)
+    .map((y) => ({ year: y.batchYear, count: y._count._all }))
+    .sort((a, b) => b.year.localeCompare(a.year));
+
+  return {
+    items: rows.map(formatStudentRow),
+    pagination: {
+      page: safePage,
+      pageSize,
+      totalCount,
+      totalPages,
+    },
+    facets: {
+      totalAll,
+      pendingCount,
+      byProgram,
+      years,
+    },
+  };
 }
 
 export function revalidatePeoplePages(supervisorSlug?: string | null) {

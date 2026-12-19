@@ -32,5 +32,12 @@ export const SITE_CONFIG = {
     centralLibrary: "http://www.library.iitkgp.ac.in",
     erp: "https://erp.iitkgp.ac.in",
   },
+  social: {
+    x: "https://x.com/IITKgp",
+    youtube: "https://www.youtube.com/user/IITKgp",
+    facebook: "https://www.facebook.com/IITKgp",
+    linkedin: "https://www.linkedin.com/school/indian-institute-of-technology-kharagpur/",
+    instagram: "https://www.instagram.com/iit.kgp",
+  },
 } as const;
 

@@ -1,5 +1,8 @@
 import React from "react";
 import { HeroSection } from "@/components/sections/HeroSection";
+import { AboutNewsSection } from "@/components/sections/AboutNewsSection";
+import { MapTourSection } from "@/components/sections/MapTourSection";
+import { AboutTourSection } from "@/components/sections/AboutTourSection";
 import { ExploreSection } from "@/components/sections/ExploreSection";
 import { ResearchSpotlightSection } from "@/components/sections/ResearchSpotlightSection";
 import { AboutLegacySection } from "@/components/sections/AboutLegacySection";
@@ -30,17 +33,11 @@ export const metadata = {
 
 export default async function HomePage() {
   const [
-    members,
-    researchPillars,
-    academicPrograms,
     newsItems,
     mediaItems,
     siteConfig,
     homepageSections,
   ] = await Promise.all([
-    getFacultyMembers(),
-    getResearchAreas(),
-    getAcademicPrograms(),
     getNewsItems(),
     getMediaItems(),
     getSiteConfigSetting(),
@@ -49,7 +46,18 @@ export default async function HomePage() {
 
   const activeSections = [...homepageSections]
     .filter((sec) => sec.enabled)
-    .sort((a, b) => a.order - b.order);
+    .sort((a, b) => a.order - b.order)
+    .slice(0, 4);
+
+  const needsMembers = activeSections.some((s) => s.type === "people");
+  const needsPillars = activeSections.some((s) => s.type === "research-pillars");
+  const needsPrograms = activeSections.some((s) => s.type === "academics");
+
+  const [members, researchPillars, academicPrograms] = await Promise.all([
+    needsMembers ? getFacultyMembers() : Promise.resolve([]),
+    needsPillars ? getResearchAreas() : Promise.resolve([]),
+    needsPrograms ? getAcademicPrograms() : Promise.resolve([]),
+  ]);
 
   return (
     <main className="w-full overflow-hidden">
@@ -61,6 +69,31 @@ export default async function HomePage() {
                 key={sec.id}
                 heroImage={siteConfig.heroImage}
                 heroSubtitle={siteConfig.heroSubtitle}
+                heroSlides={siteConfig.heroSlides}
+                announcements={siteConfig.announcements}
+              />
+            );
+          case "about-news":
+            return (
+              <AboutNewsSection
+                key={sec.id}
+                legacyImage={siteConfig.legacyImage}
+                newsItems={newsItems}
+              />
+            );
+          case "map-tour":
+            return (
+              <MapTourSection
+                key={sec.id}
+                mediaItems={mediaItems}
+              />
+            );
+          case "about-tour":
+            return (
+              <AboutTourSection
+                key={sec.id}
+                legacyImage={siteConfig.legacyImage}
+                mediaItems={mediaItems}
               />
             );
           case "explore":

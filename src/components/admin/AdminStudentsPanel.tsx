@@ -14,6 +14,9 @@ import {
   Upload,
   Loader2,
   UserCheck,
+  ChevronLeft,
+  ChevronRight,
+  Calendar,
 } from "lucide-react";
 import { apiMutate } from "@/lib/api-client";
 import { CloudinaryImageUpload } from "@/components/admin/CloudinaryImageUpload";
@@ -106,11 +109,35 @@ export function AdminStudentsPanel({
   } | null>(null);
 
   const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [programFilter, setProgramFilter] = useState<string>("ALL");
   const [approvalFilter, setApprovalFilter] = useState<string>("ALL");
   const [batchFilter, setBatchFilter] = useState<string>("ALL");
   const [advisorFilter, setAdvisorFilter] = useState<string>("ALL");
+  const [groupByYear, setGroupByYear] = useState(true);
   const [viewMode, setViewMode] = useState<EditorViewMode>("normal");
+
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(25);
+  const [totalCount, setTotalCount] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
+  const [facets, setFacets] = useState<{
+    totalAll: number;
+    pendingCount: number;
+    byProgram: Record<StudentProgramType, number>;
+    years: Array<{ year: string; count: number }>;
+  }>({
+    totalAll: 0,
+    pendingCount: 0,
+    byProgram: {
+      UG: 0,
+      PG: 0,
+      FIVE_YEAR: 0,
+      DUAL_DEGREE: 0,
+      PHD_SCHOLAR: 0,
+    },
+    years: [],
+  });
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -136,18 +163,58 @@ export function AdminStudentsPanel({
 
   useModalLock(modalOpen, closeEditor);
 
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setDebouncedSearch(search.trim());
+      setPage(1);
+    }, 280);
+    return () => clearTimeout(t);
+  }, [search]);
+
   const loadStudents = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch("/api/portal/students");
+      const qs = new URLSearchParams({
+        page: String(page),
+        pageSize: String(pageSize),
+      });
+      if (programFilter !== "ALL") qs.set("programType", programFilter);
+      if (approvalFilter !== "ALL") qs.set("approvalStatus", approvalFilter);
+      if (batchFilter !== "ALL") qs.set("batchYear", batchFilter);
+      if (advisorFilter !== "ALL") qs.set("supervisorId", advisorFilter);
+      if (debouncedSearch) qs.set("search", debouncedSearch);
+
+      const res = await fetch(`/api/portal/students?${qs.toString()}`);
       const data = (await res.json()) as {
         ok: boolean;
         items?: StudentItem[];
+        pagination?: {
+          page: number;
+          pageSize: number;
+          totalCount: number;
+          totalPages: number;
+        };
+        facets?: {
+          totalAll: number;
+          pendingCount: number;
+          byProgram: Record<StudentProgramType, number>;
+          years: Array<{ year: string; count: number }>;
+        };
         facultyList?: FacultyOption[];
         error?: string;
       };
       if (res.ok && data.ok) {
         setItems(data.items ?? []);
+        if (data.pagination) {
+          setTotalCount(data.pagination.totalCount);
+          setTotalPages(data.pagination.totalPages);
+        } else {
+          setTotalCount(data.items?.length ?? 0);
+          setTotalPages(1);
+        }
+        if (data.facets) {
+          setFacets(data.facets);
+        }
         setFacultyList(data.facultyList ?? []);
       } else {
         setStatusMsg({
@@ -160,7 +227,15 @@ export function AdminStudentsPanel({
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [
+    page,
+    pageSize,
+    programFilter,
+    approvalFilter,
+    batchFilter,
+    advisorFilter,
+    debouncedSearch,
+  ]);
 
   useEffect(() => {
     void loadStudents();
@@ -168,56 +243,34 @@ export function AdminStudentsPanel({
 
   const counts = useMemo(() => {
     return {
-      total: items.length,
-      UG: items.filter((s) => s.programType === "UG").length,
-      PG: items.filter((s) => s.programType === "PG").length,
-      FIVE_YEAR: items.filter((s) => s.programType === "FIVE_YEAR").length,
-      DUAL_DEGREE: items.filter((s) => s.programType === "DUAL_DEGREE").length,
-      PHD_SCHOLAR: items.filter((s) => s.programType === "PHD_SCHOLAR").length,
-      pending: items.filter((s) => s.approvalStatus === "PENDING_REVIEW").length,
+      total: facets.totalAll,
+      UG: facets.byProgram.UG,
+      PG: facets.byProgram.PG,
+      FIVE_YEAR: facets.byProgram.FIVE_YEAR,
+      DUAL_DEGREE: facets.byProgram.DUAL_DEGREE,
+      PHD_SCHOLAR: facets.byProgram.PHD_SCHOLAR,
+      pending: facets.pendingCount,
     };
-  }, [items]);
+  }, [facets]);
 
-  const batchYears = useMemo(() => {
-    const years = Array.from(new Set(items.map((i) => i.batchYear))).filter(
-      Boolean
-    );
-    years.sort((a, b) => b.localeCompare(a));
-    return years;
-  }, [items]);
+  const yearBuckets = facets.years;
+  const filtered = items;
 
-  const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return items.filter((item) => {
-      if (programFilter !== "ALL" && item.programType !== programFilter) {
-        return false;
-      }
-      if (approvalFilter !== "ALL" && item.approvalStatus !== approvalFilter) {
-        return false;
-      }
-      if (batchFilter !== "ALL" && item.batchYear !== batchFilter) {
-        return false;
-      }
-      if (advisorFilter !== "ALL" && item.supervisorId !== advisorFilter) {
-        return false;
-      }
-      if (!q) return true;
-      return (
-        item.name.toLowerCase().includes(q) ||
-        item.rollNumber.toLowerCase().includes(q) ||
-        item.email.toLowerCase().includes(q) ||
-        (item.researchTopic ?? "").toLowerCase().includes(q) ||
-        (item.supervisorName ?? "").toLowerCase().includes(q)
-      );
-    });
-  }, [
-    items,
-    search,
-    programFilter,
-    approvalFilter,
-    batchFilter,
-    advisorFilter,
-  ]);
+  const groupedByYear = useMemo(() => {
+    const groups: Array<{ year: string; rows: StudentItem[] }> = [];
+    const map = new Map<string, StudentItem[]>();
+    for (const s of items) {
+      const y = s.batchYear || "Unspecified";
+      const arr = map.get(y) ?? [];
+      arr.push(s);
+      map.set(y, arr);
+    }
+    for (const [year, rows] of map.entries()) {
+      groups.push({ year, rows });
+    }
+    groups.sort((a, b) => b.year.localeCompare(a.year));
+    return groups;
+  }, [items]);
 
   const studentExcelColumns = useMemo(
     () =>
@@ -563,6 +616,153 @@ export function AdminStudentsPanel({
     }
   }
 
+  function renderStudentTable(rows: StudentItem[]) {
+    return (
+      <div className="overflow-x-auto">
+        <table className="w-full text-left border-collapse">
+          <thead>
+            <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-mono uppercase tracking-wider text-slate-500">
+              <th className="py-2.5 px-4">Student / Scholar</th>
+              <th className="py-2.5 px-4">Program & Batch</th>
+              <th className="py-2.5 px-4">Advisor / Topic</th>
+              <th className="py-2.5 px-4">Review & Visibility</th>
+              <th className="py-2.5 px-4 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100 text-sm">
+            {rows.map((item) => (
+              <tr key={item.id} className="hover:bg-slate-50/70">
+                <td className="py-3 px-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 bg-slate-100 border border-slate-200 overflow-hidden shrink-0">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={item.image}
+                        alt={item.name}
+                        className="w-full h-full object-cover object-top"
+                      />
+                    </div>
+                    <div>
+                      <div className="font-semibold text-slate-900">
+                        {item.name}
+                      </div>
+                      <div className="text-xs font-mono text-slate-500">
+                        {item.rollNumber} · {item.email}
+                      </div>
+                    </div>
+                  </div>
+                </td>
+
+                <td className="py-3 px-4 text-xs">
+                  <span className="inline-block px-2 py-0.5 font-semibold bg-slate-100 text-slate-800 border border-slate-200">
+                    {PROGRAM_LABELS[item.programType]}
+                  </span>
+                  <div className="text-slate-500 mt-1">
+                    Batch {item.batchYear}
+                    {item.fellowshipType ? ` · ${item.fellowshipType}` : ""}
+                  </div>
+                </td>
+
+                <td className="py-3 px-4 text-xs text-slate-600 max-w-xs">
+                  {item.supervisorName && (
+                    <div className="font-medium text-slate-800 flex items-center gap-1">
+                      <UserCheck className="w-3 h-3 text-amber-700" />
+                      {item.supervisorName}
+                    </div>
+                  )}
+                  {item.researchTopic && (
+                    <div className="truncate text-slate-500 mt-0.5">
+                      {item.researchTopic}
+                    </div>
+                  )}
+                </td>
+
+                <td className="py-3 px-4 text-xs space-y-1">
+                  <div>
+                    <span
+                      className={`inline-block px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider border ${
+                        item.approvalStatus === "APPROVED"
+                          ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                          : item.approvalStatus === "PENDING_REVIEW"
+                            ? "bg-amber-50 text-amber-800 border-amber-200"
+                            : "bg-red-50 text-red-700 border-red-200"
+                      }`}
+                    >
+                      {item.approvalStatus.replace("_", " ")}
+                    </span>
+                  </div>
+
+                  {item.programType === "PHD_SCHOLAR" ? (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void quickPatch(item, {
+                          isPublished: !item.isPublished,
+                          approvalStatus: "APPROVED",
+                        })
+                      }
+                      className={`inline-flex items-center gap-1 text-[11px] font-medium cursor-pointer ${
+                        item.isPublished ? "text-emerald-700" : "text-slate-500"
+                      }`}
+                    >
+                      {item.isPublished ? (
+                        <>
+                          <Eye className="w-3 h-3" /> Public on /people
+                        </>
+                      ) : (
+                        <>
+                          <EyeOff className="w-3 h-3" /> Hidden
+                        </>
+                      )}
+                    </button>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 text-[11px] text-slate-400">
+                      <EyeOff className="w-3 h-3" /> Internal Only
+                    </span>
+                  )}
+                </td>
+
+                <td className="py-3 px-4 text-right whitespace-nowrap space-x-1">
+                  {item.approvalStatus === "PENDING_REVIEW" && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void quickPatch(item, {
+                          approvalStatus: "APPROVED",
+                          isPublished: item.programType === "PHD_SCHOLAR",
+                        })
+                      }
+                      title="Approve submission"
+                      className="p-1.5 text-emerald-700 hover:bg-emerald-50 border border-emerald-200 cursor-pointer"
+                    >
+                      <Check className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => openEdit(item)}
+                    className="p-1.5 text-slate-700 hover:bg-slate-100 border border-slate-200 cursor-pointer"
+                    title="Edit"
+                  >
+                    <Pencil className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleDelete(item)}
+                    className="p-1.5 text-red-700 hover:bg-red-50 border border-red-200 cursor-pointer"
+                    title="Delete"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-5">
       {statusMsg && (
@@ -600,6 +800,8 @@ export function AdminStudentsPanel({
             onClick={() => {
               setProgramFilter(tile.key);
               setApprovalFilter("ALL");
+              setBatchFilter("ALL");
+              setPage(1);
             }}
             className={`p-3 border text-left transition-colors cursor-pointer ${
               programFilter === tile.key && approvalFilter === "ALL"
@@ -621,6 +823,7 @@ export function AdminStudentsPanel({
             setApprovalFilter(
               approvalFilter === "PENDING_REVIEW" ? "ALL" : "PENDING_REVIEW"
             );
+            setPage(1);
           }}
           className={`p-3 border text-left transition-colors cursor-pointer ${
             approvalFilter === "PENDING_REVIEW"
@@ -645,6 +848,61 @@ export function AdminStudentsPanel({
         </span>
       </div>
 
+      {/* Year-Wise Batch Quick Selector */}
+      {yearBuckets.length > 0 && (
+        <div className="bg-white border border-slate-200 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-slate-500 mr-1.5">
+              <Calendar className="w-3.5 h-3.5 text-amber-700" />
+              Batch Year:
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                setBatchFilter("ALL");
+                setPage(1);
+              }}
+              className={`px-2.5 py-1 text-xs font-semibold border cursor-pointer ${
+                batchFilter === "ALL"
+                  ? "bg-slate-900 text-white border-slate-900"
+                  : "bg-slate-50 text-slate-700 border-slate-200 hover:border-slate-400"
+              }`}
+            >
+              All Years
+            </button>
+            {yearBuckets.slice(0, 8).map((yb) => (
+              <button
+                key={yb.year}
+                type="button"
+                onClick={() => {
+                  setBatchFilter(batchFilter === yb.year ? "ALL" : yb.year);
+                  setPage(1);
+                }}
+                className={`px-2.5 py-1 text-xs font-semibold border cursor-pointer ${
+                  batchFilter === yb.year
+                    ? "bg-amber-700 text-white border-amber-700"
+                    : "bg-white text-slate-700 border-slate-200 hover:border-slate-400"
+                }`}
+              >
+                {yb.year}{" "}
+                <span className="opacity-70 font-mono text-[10px]">
+                  ({yb.count})
+                </span>
+              </button>
+            ))}
+          </div>
+
+          <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer shrink-0">
+            <input
+              type="checkbox"
+              checked={groupByYear}
+              onChange={(e) => setGroupByYear(e.target.checked)}
+            />
+            Group rows year-wise
+          </label>
+        </div>
+      )}
+
       {/* Filters + Actions */}
       <div className="bg-white border border-slate-200 p-4 flex flex-wrap items-center gap-3 justify-between">
         <div className="flex flex-wrap items-center gap-2 flex-1">
@@ -660,13 +918,16 @@ export function AdminStudentsPanel({
 
           <select
             value={batchFilter}
-            onChange={(e) => setBatchFilter(e.target.value)}
+            onChange={(e) => {
+              setBatchFilter(e.target.value);
+              setPage(1);
+            }}
             className="px-2.5 py-2 border border-slate-300 text-xs bg-white"
           >
             <option value="ALL">All Batches</option>
-            {batchYears.map((y) => (
-              <option key={y} value={y}>
-                Batch {y}
+            {yearBuckets.map((yb) => (
+              <option key={yb.year} value={yb.year}>
+                Batch {yb.year} ({yb.count})
               </option>
             ))}
           </select>
@@ -674,7 +935,10 @@ export function AdminStudentsPanel({
           {mode === "ADMIN" && (
             <select
               value={advisorFilter}
-              onChange={(e) => setAdvisorFilter(e.target.value)}
+              onChange={(e) => {
+                setAdvisorFilter(e.target.value);
+                setPage(1);
+              }}
               className="px-2.5 py-2 border border-slate-300 text-xs bg-white max-w-[200px]"
             >
               <option value="ALL">All Advisors</option>
@@ -835,161 +1099,129 @@ export function AdminStudentsPanel({
       ) : (
         <div className="bg-white border border-slate-200 overflow-hidden shadow-sm">
           {loading ? (
-            <div className="p-10 text-center text-sm text-slate-500">
-              Loading students...
+            <div className="p-10 text-center text-sm text-slate-500 flex items-center justify-center gap-2">
+              <Loader2 className="w-4 h-4 animate-spin text-amber-700" />
+              Loading students directory...
             </div>
           ) : filtered.length === 0 ? (
             <div className="p-10 text-center text-sm text-slate-500">
-              No matching students found.
+              No matching students found for these filters.
+            </div>
+          ) : groupByYear ? (
+            <div className="divide-y divide-slate-200">
+              {groupedByYear.map((group) => {
+                const yearTotal =
+                  yearBuckets.find((y) => y.year === group.year)?.count ??
+                  group.rows.length;
+                return (
+                  <div key={group.year}>
+                    <div className="bg-slate-900 text-white px-4 py-2.5 flex items-center justify-between">
+                      <div className="flex items-center gap-2.5">
+                        <span className="font-mono text-xs font-bold uppercase tracking-widest text-amber-300">
+                          BATCH {group.year}
+                        </span>
+                        <span className="text-xs text-slate-300">
+                          ({group.rows.length} shown on this page · {yearTotal} total in batch)
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setBatchFilter(
+                            batchFilter === group.year ? "ALL" : group.year
+                          );
+                          setPage(1);
+                        }}
+                        className="text-[11px] font-semibold text-amber-300 hover:underline cursor-pointer"
+                      >
+                        {batchFilter === group.year
+                          ? "Show All Years"
+                          : `Filter Only ${group.year}`}
+                      </button>
+                    </div>
+                    {renderStudentTable(group.rows)}
+                  </div>
+                );
+              })}
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-mono uppercase tracking-wider text-slate-500">
-                    <th className="py-3 px-4">Student / Scholar</th>
-                    <th className="py-3 px-4">Program & Batch</th>
-                    <th className="py-3 px-4">Advisor / Topic</th>
-                    <th className="py-3 px-4">Review & Visibility</th>
-                    <th className="py-3 px-4 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 text-sm">
-                  {filtered.map((item) => (
-                    <tr key={item.id} className="hover:bg-slate-50/70">
-                      <td className="py-3 px-4">
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 bg-slate-100 border border-slate-200 overflow-hidden shrink-0">
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
-                              src={item.image}
-                              alt={item.name}
-                              className="w-full h-full object-cover object-top"
-                            />
-                          </div>
-                          <div>
-                            <div className="font-semibold text-slate-900">
-                              {item.name}
-                            </div>
-                            <div className="text-xs font-mono text-slate-500">
-                              {item.rollNumber} · {item.email}
-                            </div>
-                          </div>
-                        </div>
-                      </td>
-
-                      <td className="py-3 px-4 text-xs">
-                        <span className="inline-block px-2 py-0.5 font-semibold bg-slate-100 text-slate-800 border border-slate-200">
-                          {PROGRAM_LABELS[item.programType]}
-                        </span>
-                        <div className="text-slate-500 mt-1">
-                          Batch {item.batchYear}
-                          {item.fellowshipType ? ` · ${item.fellowshipType}` : ""}
-                        </div>
-                      </td>
-
-                      <td className="py-3 px-4 text-xs text-slate-600 max-w-xs">
-                        {item.supervisorName && (
-                          <div className="font-medium text-slate-800 flex items-center gap-1">
-                            <UserCheck className="w-3 h-3 text-amber-700" />
-                            {item.supervisorName}
-                          </div>
-                        )}
-                        {item.researchTopic && (
-                          <div className="truncate text-slate-500 mt-0.5">
-                            {item.researchTopic}
-                          </div>
-                        )}
-                      </td>
-
-                      <td className="py-3 px-4 text-xs space-y-1">
-                        <div>
-                          <span
-                            className={`inline-block px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider border ${
-                              item.approvalStatus === "APPROVED"
-                                ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                                : item.approvalStatus === "PENDING_REVIEW"
-                                  ? "bg-amber-50 text-amber-800 border-amber-200"
-                                  : "bg-red-50 text-red-700 border-red-200"
-                            }`}
-                          >
-                            {item.approvalStatus.replace("_", " ")}
-                          </span>
-                        </div>
-
-                        {item.programType === "PHD_SCHOLAR" ? (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              void quickPatch(item, {
-                                isPublished: !item.isPublished,
-                                approvalStatus: "APPROVED",
-                              })
-                            }
-                            className={`inline-flex items-center gap-1 text-[11px] font-medium cursor-pointer ${
-                              item.isPublished
-                                ? "text-emerald-700"
-                                : "text-slate-500"
-                            }`}
-                          >
-                            {item.isPublished ? (
-                              <>
-                                <Eye className="w-3 h-3" /> Public on /people
-                              </>
-                            ) : (
-                              <>
-                                <EyeOff className="w-3 h-3" /> Hidden
-                              </>
-                            )}
-                          </button>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 text-[11px] text-slate-400">
-                            <EyeOff className="w-3 h-3" /> Internal Only
-                          </span>
-                        )}
-                      </td>
-
-                      <td className="py-3 px-4 text-right whitespace-nowrap space-x-1">
-                        {item.approvalStatus === "PENDING_REVIEW" && (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              void quickPatch(item, {
-                                approvalStatus: "APPROVED",
-                                isPublished: item.programType === "PHD_SCHOLAR",
-                              })
-                            }
-                            title="Approve submission"
-                            className="p-1.5 text-emerald-700 hover:bg-emerald-50 border border-emerald-200 cursor-pointer"
-                          >
-                            <Check className="w-3.5 h-3.5" />
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => openEdit(item)}
-                          className="p-1.5 text-slate-700 hover:bg-slate-100 border border-slate-200 cursor-pointer"
-                          title="Edit"
-                        >
-                          <Pencil className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => void handleDelete(item)}
-                          className="p-1.5 text-red-700 hover:bg-red-50 border border-red-200 cursor-pointer"
-                          title="Delete"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            renderStudentTable(filtered)
           )}
         </div>
       )}
+
+      {/* Server-Side Pagination Bar (for thousands of students) */}
+      <div className="bg-white border border-slate-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+        <div className="text-slate-600">
+          {totalCount === 0 ? (
+            "0 matching records"
+          ) : (
+            <>
+              Showing{" "}
+              <strong>
+                {(page - 1) * pageSize + 1}–
+                {Math.min(page * pageSize, totalCount)}
+              </strong>{" "}
+              of <strong>{totalCount.toLocaleString()}</strong> students
+            </>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="inline-flex items-center gap-1.5 text-slate-600 mr-2">
+            Per page:
+            <select
+              value={pageSize}
+              onChange={(e) => {
+                setPageSize(Number(e.target.value));
+                setPage(1);
+              }}
+              className="px-2 py-1 border border-slate-300 bg-white text-xs font-semibold"
+            >
+              <option value={25}>25</option>
+              <option value={50}>50</option>
+              <option value={100}>100</option>
+              <option value={200}>200</option>
+            </select>
+          </label>
+
+          <button
+            type="button"
+            disabled={page <= 1 || loading}
+            onClick={() => setPage(1)}
+            className="px-2.5 py-1 border border-slate-300 bg-white disabled:opacity-40 cursor-pointer"
+          >
+            First
+          </button>
+          <button
+            type="button"
+            disabled={page <= 1 || loading}
+            onClick={() => setPage((p) => Math.max(1, p - 1))}
+            className="inline-flex items-center gap-1 px-2.5 py-1 border border-slate-300 bg-white disabled:opacity-40 cursor-pointer"
+          >
+            <ChevronLeft className="w-3.5 h-3.5" /> Prev
+          </button>
+          <span className="px-2 font-mono font-semibold text-slate-700">
+            Page {page} / {totalPages}
+          </span>
+          <button
+            type="button"
+            disabled={page >= totalPages || loading}
+            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+            className="inline-flex items-center gap-1 px-2.5 py-1 border border-slate-300 bg-white disabled:opacity-40 cursor-pointer"
+          >
+            Next <ChevronRight className="w-3.5 h-3.5" />
+          </button>
+          <button
+            type="button"
+            disabled={page >= totalPages || loading}
+            onClick={() => setPage(totalPages)}
+            className="px-2.5 py-1 border border-slate-300 bg-white disabled:opacity-40 cursor-pointer"
+          >
+            Last
+          </button>
+        </div>
+      </div>
 
       {/* Add / Edit Student Modal */}
       {modalOpen && (

@@ -566,6 +566,52 @@ export const getSiteConfigSetting = cache(
     heroSubtitle:
       "Advancing the science, engineering, and discovery of metals, alloys, and futuristic materials since 1954.",
     heroImage: "/media/hero-molten.jpg",
+    heroSlides: [
+      {
+        id: "building",
+        image: "/media/building_image.jpeg",
+        eyebrow: "DEPARTMENT BUILDING",
+        caption: "Department of Metallurgical & Materials Engineering, IIT Kharagpur",
+      },
+      {
+        id: "foundry",
+        image: "/media/hero-molten.jpg",
+        eyebrow: "PROCESS METALLURGY",
+        caption: "High-Temperature Alloys, Melting & Primary Synthesis",
+      },
+      {
+        id: "characterization",
+        image: "/media/facilities-advanced.jpg",
+        eyebrow: "ELECTRON MICROSCOPY",
+        caption: "FEG-TEM, SEM-EBSD & Atomic-Scale Materials Characterization",
+      },
+      {
+        id: "microstructure",
+        image: "/media/microstructure-sem.jpg",
+        eyebrow: "MATERIALS SCIENCE",
+        caption: "Phase Transformations & Advanced Structural Alloys",
+      },
+    ],
+    announcements: [
+      {
+        id: "admissions-2026",
+        badge: "ADMISSIONS OPEN",
+        title: "Ph.D. & M.Tech Admissions — Metallurgical & Materials Engineering",
+        linkLabel: "Explore Programs & Eligibility",
+        href: "/academics#doctoral",
+        accent: "copper",
+        enabled: true,
+      },
+      {
+        id: "room-portal",
+        badge: "DEPARTMENT PORTAL",
+        title: "MME Seminar Hall & Conference Room Allotment Calendar",
+        linkLabel: "Open Room Calendar",
+        href: "/rooms",
+        accent: "emerald",
+        enabled: true,
+      },
+    ],
     facilitiesBannerImage: "/media/facilities-advanced.jpg",
     legacyImage: "/media/legacy-foundry.jpg",
     aboutHeroImage: "/media/building_image.jpeg",
@@ -595,7 +641,12 @@ export async function getHomepageSectionsSetting(): Promise<
     if (!row || !Array.isArray(row.value)) {
       return HOMEPAGE_SECTIONS;
     }
-    return row.value as unknown as HomepageSectionConfig[];
+    const stored = row.value as unknown as HomepageSectionConfig[];
+    const hasNewLayout = stored.some((s) => s.type === "about-news");
+    if (!hasNewLayout) {
+      return HOMEPAGE_SECTIONS;
+    }
+    return stored;
   } catch {
     return HOMEPAGE_SECTIONS;
   }
@@ -610,6 +661,7 @@ export function revalidateAllCmsPaths(extraSlugPath?: string) {
     "/facilities",
     "/academics",
     "/news",
+    "/rooms",
     "/contact",
     "/sitemap.xml",
     "/api/cms",

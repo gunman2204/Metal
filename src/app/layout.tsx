@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import React, { Suspense } from "react";
 import "@fontsource/inter/300.css";
 import "@fontsource/inter/400.css";
 import "@fontsource/inter/500.css";
@@ -8,6 +9,7 @@ import "./globals.css";
 import { SmoothScrollProvider } from "@/motion/SmoothScrollProvider";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { NavigationProgress } from "@/components/layout/NavigationProgress";
 import { SITE_CONFIG } from "@/config/site";
 import { getSiteConfigSetting } from "@/lib/cms";
 
@@ -69,6 +71,9 @@ export default async function RootLayout({
     <html lang="en">
       <body className="antialiased min-h-screen flex flex-col justify-between selection:bg-[var(--color-brand-copper)] selection:text-white">
         <SmoothScrollProvider>
+          <Suspense fallback={null}>
+            <NavigationProgress />
+          </Suspense>
           <Header />
           <div className="flex-1 w-full">{children}</div>
           <Footer siteConfig={siteConfig} />

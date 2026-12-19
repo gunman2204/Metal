@@ -159,6 +159,23 @@ export interface ContactInquiryItem {
   updatedAt: string;
 }
 
+export interface HeroSlide {
+  id: string;
+  image: string;
+  caption?: string;
+  eyebrow?: string;
+}
+
+export interface SiteAnnouncement {
+  id: string;
+  badge: string;
+  title: string;
+  linkLabel: string;
+  href: string;
+  accent?: "copper" | "emerald" | "navy";
+  enabled: boolean;
+}
+
 export interface SiteConfigData {
   name: string;
   shortName: string;
@@ -168,6 +185,8 @@ export interface SiteConfigData {
   heroHeadline: string;
   heroSubtitle: string;
   heroImage: string;
+  heroSlides?: HeroSlide[];
+  announcements?: SiteAnnouncement[];
   facilitiesBannerImage: string;
   legacyImage?: string;
   aboutHeroImage?: string;
@@ -294,4 +313,54 @@ export interface AuthSession {
   name?: string;
   iat: number;
   exp: number;
+}
+
+export type RoomTypeCode =
+  | "SEMINAR_HALL"
+  | "CLASSROOM"
+  | "CONFERENCE_ROOM"
+  | "MEETING_ROOM"
+  | "LAB_DISCUSSION";
+
+export type BookingStatusCode =
+  | "CONFIRMED"
+  | "PENDING"
+  | "CANCELLED"
+  | "REJECTED";
+
+export interface RoomItem {
+  id: string;
+  code: string;
+  name: string;
+  building: string;
+  floor?: string;
+  capacity: number;
+  roomType: RoomTypeCode;
+  amenities: string[];
+  description?: string;
+  image?: string;
+  requiresApproval: boolean;
+  isActive: boolean;
+  sortOrder: number;
+}
+
+export interface RoomBookingItem {
+  id: string;
+  roomId: string;
+  roomCode?: string;
+  roomName?: string;
+  facultyId?: string;
+  bookedByEmail?: string;
+  bookedByName: string;
+  bookedByRole: "ADMIN" | "FACULTY";
+  title: string;
+  purposeCategory: string;
+  bookingDate: string;
+  startTime: string;
+  endTime: string;
+  attendeesCount?: number;
+  notes?: string;
+  status: BookingStatusCode;
+  isMine?: boolean;
+  createdAt?: string;
 }
