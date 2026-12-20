@@ -22,10 +22,20 @@ jobs:
           script: |
             set -e
             cd /home/ubuntu/metal/Metal
+
+            PREV_LOCK=$(sha256sum package-lock.json 2>/dev/null | awk '{print $1}' || true)
             git fetch origin main
             git reset --hard origin/main
-            npm ci --legacy-peer-deps
+            NEW_LOCK=$(sha256sum package-lock.json 2>/dev/null | awk '{print $1}' || true)
+
+            if [ "$PREV_LOCK" != "$NEW_LOCK" ] || [ ! -d node_modules ]; then
+              echo "Dependencies changed — running npm ci..."
+              NODE_OPTIONS="--max-old-space-size=1024" npm ci --legacy-peer-deps --no-audit --no-fund --prefer-offline
+            else
+              echo "package-lock.json unchanged — skipping npm ci."
+            fi
+
             npx prisma generate
-            npm run build
+            NODE_OPTIONS="--max-old-space-size=1280" npm run build
             pm2 restart metal
             pm2 save
