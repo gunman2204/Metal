@@ -1,5 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { isAdminRequest } from "@/lib/admin-auth";
+import {
+  getSessionFromRequest,
+  NO_STORE_HEADERS,
+  verifyActiveSession,
+} from "@/lib/admin-auth";
 import { resolveTunneledMethod, stripTunnelFields } from "@/lib/http-tunnel";
 import {
   createOrUpdateRoom,
@@ -14,10 +18,11 @@ async function handleRoomMutation(
   id: string,
   forcedVerb?: "PUT" | "PATCH" | "DELETE"
 ) {
-  if (!isAdminRequest(request)) {
+  const session = await verifyActiveSession(getSessionFromRequest(request));
+  if (!session || session.role !== "ADMIN") {
     return NextResponse.json(
       { ok: false, error: "Administrator access required." },
-      { status: 403 }
+      { status: session ? 403 : 401, headers: NO_STORE_HEADERS }
     );
   }
 
@@ -34,21 +39,27 @@ async function handleRoomMutation(
 
     if (method === "DELETE") {
       await deleteRoom(id);
-      return NextResponse.json({ ok: true, deleted: true });
+      return NextResponse.json(
+        { ok: true, deleted: true },
+        { headers: NO_STORE_HEADERS }
+      );
     }
 
     const updated = await createOrUpdateRoom(body, id);
-    return NextResponse.json({ ok: true, item: updated });
+    return NextResponse.json(
+      { ok: true, item: updated },
+      { headers: NO_STORE_HEADERS }
+    );
   } catch (error) {
     if (error instanceof ServiceError) {
       return NextResponse.json(
         { ok: false, error: error.message },
-        { status: error.status }
+        { status: error.status, headers: NO_STORE_HEADERS }
       );
     }
     return NextResponse.json(
       { ok: false, error: "Failed to update room." },
-      { status: 500 }
+      { status: 500, headers: NO_STORE_HEADERS }
     );
   }
 }

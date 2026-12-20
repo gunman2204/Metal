@@ -1,5 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSessionFromRequest, isAdminRequest } from "@/lib/admin-auth";
+import {
+  getSessionFromRequest,
+  NO_STORE_HEADERS,
+  verifyActiveSession,
+} from "@/lib/admin-auth";
 import { stripTunnelFields } from "@/lib/http-tunnel";
 import {
   createOrUpdateRoom,
@@ -11,11 +15,20 @@ import {
 export const dynamic = "force-dynamic";
 
 export async function GET(request: NextRequest) {
-  const session = getSessionFromRequest(request);
-  const { searchParams } = request.nextUrl;
+  const session = await verifyActiveSession(getSessionFromRequest(request));
+  if (!session) {
+    return NextResponse.json(
+      {
+        ok: false,
+        error: "Faculty or administrator sign-in required to view rooms.",
+      },
+      { status: 401, headers: NO_STORE_HEADERS }
+    );
+  }
 
+  const { searchParams } = request.nextUrl;
   const includeInactive =
-    session?.role === "ADMIN" && searchParams.get("includeInactive") === "true";
+    session.role === "ADMIN" && searchParams.get("includeInactive") === "true";
   const includeBookings = searchParams.get("includeBookings") !== "false";
 
   const rooms = await listRooms(includeInactive);
@@ -27,34 +40,36 @@ export async function GET(request: NextRequest) {
           date: searchParams.get("date") ?? undefined,
           status: searchParams.get("status") ?? undefined,
           includeCancelled:
-            session?.role === "ADMIN" &&
+            session.role === "ADMIN" &&
             searchParams.get("includeCancelled") === "true",
         },
         session
       )
     : [];
 
-  return NextResponse.json({
-    ok: true,
-    rooms,
-    bookings,
-    viewer: session
-      ? {
-          authenticated: true,
-          role: session.role,
-          name: session.name,
-          email: session.email,
-          facultyId: session.facultyId,
-        }
-      : { authenticated: false },
-  });
+  return NextResponse.json(
+    {
+      ok: true,
+      rooms,
+      bookings,
+      viewer: {
+        authenticated: true,
+        role: session.role,
+        name: session.name,
+        email: session.email,
+        facultyId: session.facultyId,
+      },
+    },
+    { headers: NO_STORE_HEADERS }
+  );
 }
 
 export async function POST(request: NextRequest) {
-  if (!isAdminRequest(request)) {
+  const session = await verifyActiveSession(getSessionFromRequest(request));
+  if (!session || session.role !== "ADMIN") {
     return NextResponse.json(
       { ok: false, error: "Administrator access required." },
-      { status: 403 }
+      { status: session ? 403 : 401, headers: NO_STORE_HEADERS }
     );
   }
 
@@ -62,17 +77,20 @@ export async function POST(request: NextRequest) {
     const raw = (await request.json()) as Record<string, unknown>;
     const body = stripTunnelFields(raw);
     const room = await createOrUpdateRoom(body);
-    return NextResponse.json({ ok: true, item: room }, { status: 201 });
+    return NextResponse.json(
+      { ok: true, item: room },
+      { status: 201, headers: NO_STORE_HEADERS }
+    );
   } catch (error) {
     if (error instanceof ServiceError) {
       return NextResponse.json(
         { ok: false, error: error.message },
-        { status: error.status }
+        { status: error.status, headers: NO_STORE_HEADERS }
       );
     }
     return NextResponse.json(
       { ok: false, error: "Failed to create room." },
-      { status: 500 }
+      { status: 500, headers: NO_STORE_HEADERS }
     );
   }
 }

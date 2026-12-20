@@ -1,5 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSessionFromRequest } from "@/lib/admin-auth";
+import {
+  getSessionFromRequest,
+  NO_STORE_HEADERS,
+  verifyActiveSession,
+} from "@/lib/admin-auth";
 import { resolveTunneledMethod, stripTunnelFields } from "@/lib/http-tunnel";
 import { mutateBooking, ServiceError } from "@/lib/rooms-service";
 
@@ -10,11 +14,11 @@ async function handleBookingMutation(
   id: string,
   forcedVerb?: "PATCH" | "PUT" | "DELETE"
 ) {
-  const session = getSessionFromRequest(request);
+  const session = await verifyActiveSession(getSessionFromRequest(request));
   if (!session) {
     return NextResponse.json(
-      { ok: false, error: "Authentication required." },
-      { status: 401 }
+      { ok: false, error: "Faculty or administrator authentication required." },
+      { status: 401, headers: NO_STORE_HEADERS }
     );
   }
 
@@ -29,17 +33,20 @@ async function handleBookingMutation(
     const method = forcedVerb ?? resolveTunneledMethod(request, raw);
     const body = stripTunnelFields(raw);
     const result = await mutateBooking(id, method, body, session);
-    return NextResponse.json({ ok: true, result });
+    return NextResponse.json(
+      { ok: true, result },
+      { headers: NO_STORE_HEADERS }
+    );
   } catch (error) {
     if (error instanceof ServiceError) {
       return NextResponse.json(
         { ok: false, error: error.message },
-        { status: error.status }
+        { status: error.status, headers: NO_STORE_HEADERS }
       );
     }
     return NextResponse.json(
       { ok: false, error: "Failed to update booking." },
-      { status: 500 }
+      { status: 500, headers: NO_STORE_HEADERS }
     );
   }
 }

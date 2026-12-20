@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import {
   ADMIN_COOKIE_NAME,
+  NO_STORE_HEADERS,
   createAdminSessionToken,
   createSessionToken,
   getExpectedAdminPassword,
@@ -10,12 +11,55 @@ import {
   hashOtpCode,
   isFacultyInstitutionalEmail,
   isIitKgpEmail,
+  safeEqualStrings,
+  verifyActiveSession,
   verifyPassword,
 } from "@/lib/admin-auth";
 import { resolveTunneledMethod } from "@/lib/http-tunnel";
 import { isSmtpConfigured, sendFacultyOtpEmail } from "@/lib/smtp";
 
 export const dynamic = "force-dynamic";
+
+// Lightweight in-memory rate limiter for auth endpoints
+const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
+const RATE_LIMIT_MAX_FAILURES = 8;
+const OTP_SEND_WINDOW_MS = 10 * 60 * 1000;
+const OTP_SEND_MAX_REQUESTS = 5;
+
+const attemptBuckets = new Map<string, { count: number; resetAt: number }>();
+
+function getClientKey(request: NextRequest, scope: string, extra?: string) {
+  const ip =
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    request.headers.get("x-real-ip")?.trim() ||
+    "unknown";
+  return `${scope}:${ip}${extra ? `:${extra}` : ""}`;
+}
+
+function isRateLimited(key: string, max: number): boolean {
+  const now = Date.now();
+  const entry = attemptBuckets.get(key);
+  if (!entry) return false;
+  if (now > entry.resetAt) {
+    attemptBuckets.delete(key);
+    return false;
+  }
+  return entry.count >= max;
+}
+
+function recordAttempt(key: string, windowMs: number) {
+  const now = Date.now();
+  const entry = attemptBuckets.get(key);
+  if (!entry || now > entry.resetAt) {
+    attemptBuckets.set(key, { count: 1, resetAt: now + windowMs });
+  } else {
+    entry.count += 1;
+  }
+}
+
+function clearAttempts(key: string) {
+  attemptBuckets.delete(key);
+}
 
 function clearAuthCookieResponse() {
   const response = NextResponse.json({
@@ -100,13 +144,16 @@ async function resolveFacultyIdentity(emailRaw: string) {
 }
 
 export async function GET(request: NextRequest) {
-  const session = getSessionFromRequest(request);
-  return NextResponse.json({
-    authenticated: session !== null,
-    role: session?.role ?? null,
-    session,
-    smtpConfigured: isSmtpConfigured(),
-  });
+  const session = await verifyActiveSession(getSessionFromRequest(request));
+  return NextResponse.json(
+    {
+      authenticated: session !== null,
+      role: session?.role ?? null,
+      session,
+      smtpConfigured: isSmtpConfigured(),
+    },
+    { headers: NO_STORE_HEADERS }
+  );
 }
 
 export async function POST(request: NextRequest) {
@@ -135,9 +182,21 @@ export async function POST(request: NextRequest) {
             ok: false,
             error: "Please enter a valid @iitkgp.ac.in faculty email address.",
           },
-          { status: 400 }
+          { status: 400, headers: NO_STORE_HEADERS }
         );
       }
+
+      const otpSendKey = getClientKey(request, "otp-send", email);
+      if (isRateLimited(otpSendKey, OTP_SEND_MAX_REQUESTS)) {
+        return NextResponse.json(
+          {
+            ok: false,
+            error: "Too many verification code requests. Please wait a few minutes.",
+          },
+          { status: 429, headers: NO_STORE_HEADERS }
+        );
+      }
+      recordAttempt(otpSendKey, OTP_SEND_WINDOW_MS);
 
       const resolved = await resolveFacultyIdentity(email);
       if (!resolved) {
@@ -222,14 +281,14 @@ export async function POST(request: NextRequest) {
       }
 
       const expectedHash = hashOtpCode(email, code);
-      if (latestToken.codeHash !== expectedHash) {
+      if (!safeEqualStrings(latestToken.codeHash, expectedHash)) {
         await prisma.authOtpToken.update({
           where: { id: latestToken.id },
           data: { attempts: { increment: 1 } },
         });
         return NextResponse.json(
           { ok: false, error: "Invalid verification code." },
-          { status: 401 }
+          { status: 401, headers: NO_STORE_HEADERS }
         );
       }
 
@@ -282,6 +341,17 @@ export async function POST(request: NextRequest) {
         );
       }
 
+      const facultyPwKey = getClientKey(request, "faculty-pw", email);
+      if (isRateLimited(facultyPwKey, RATE_LIMIT_MAX_FAILURES)) {
+        return NextResponse.json(
+          {
+            ok: false,
+            error: "Too many failed login attempts. Please try again in 15 minutes.",
+          },
+          { status: 429, headers: NO_STORE_HEADERS }
+        );
+      }
+
       const account = await prisma.facultyAccount.findUnique({
         where: { email },
         include: { facultyMember: true },
@@ -293,11 +363,14 @@ export async function POST(request: NextRequest) {
         !account.passwordHash ||
         !verifyPassword(password, account.passwordHash)
       ) {
+        recordAttempt(facultyPwKey, RATE_LIMIT_WINDOW_MS);
         return NextResponse.json(
           { ok: false, error: "Invalid faculty credentials or password not set." },
-          { status: 401 }
+          { status: 401, headers: NO_STORE_HEADERS }
         );
       }
+
+      clearAttempts(facultyPwKey);
 
       await prisma.facultyAccount.update({
         where: { id: account.id },
@@ -323,13 +396,27 @@ export async function POST(request: NextRequest) {
     }
 
     // 4. Department Admin Login
-    const password = typeof body.password === "string" ? body.password : "";
-    if (password !== getExpectedAdminPassword()) {
+    const adminKey = getClientKey(request, "admin-login");
+    if (isRateLimited(adminKey, RATE_LIMIT_MAX_FAILURES)) {
       return NextResponse.json(
-        { ok: false, error: "Invalid admin password" },
-        { status: 401 }
+        {
+          ok: false,
+          error: "Too many failed admin login attempts. Please wait 15 minutes.",
+        },
+        { status: 429, headers: NO_STORE_HEADERS }
       );
     }
+
+    const password = typeof body.password === "string" ? body.password : "";
+    if (!safeEqualStrings(password, getExpectedAdminPassword())) {
+      recordAttempt(adminKey, RATE_LIMIT_WINDOW_MS);
+      return NextResponse.json(
+        { ok: false, error: "Invalid admin password" },
+        { status: 401, headers: NO_STORE_HEADERS }
+      );
+    }
+
+    clearAttempts(adminKey);
 
     const token = createAdminSessionToken();
     const sessionPayload = {

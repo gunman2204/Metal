@@ -188,3 +188,49 @@ export async function isAdminAuthenticated(): Promise<boolean> {
   const session = await getCurrentSession();
   return session?.role === "ADMIN";
 }
+
+export function safeEqualStrings(a: string, b: string): boolean {
+  const bufA = Buffer.from(a, "utf8");
+  const bufB = Buffer.from(b, "utf8");
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
+
+export function isFacultyOrAdminSession(
+  session: AuthSession | null
+): session is AuthSession {
+  return (
+    session !== null &&
+    (session.role === "ADMIN" || session.role === "FACULTY")
+  );
+}
+
+/**
+ * Verifies a signed cookie session against the live database for faculty accounts,
+ * so disabled/revoked accounts lose access immediately before cookie expiry.
+ */
+export async function verifyActiveSession(
+  session: AuthSession | null
+): Promise<AuthSession | null> {
+  if (!isFacultyOrAdminSession(session)) return null;
+  if (session.role === "ADMIN" && session.accountId === "root-admin") {
+    return session;
+  }
+  const { prisma } = await import("@/lib/prisma");
+  const account = await prisma.facultyAccount.findUnique({
+    where: { id: session.accountId },
+    select: { isActive: true, role: true, facultyMemberId: true, email: true },
+  });
+  if (!account || !account.isActive) return null;
+  return {
+    ...session,
+    role: account.role,
+    email: account.email,
+    facultyId: account.facultyMemberId ?? session.facultyId,
+  };
+}
+
+export const NO_STORE_HEADERS = {
+  "Cache-Control": "private, no-store, no-cache, must-revalidate",
+  Pragma: "no-cache",
+} as const;

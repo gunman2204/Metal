@@ -18,7 +18,6 @@ export const FOOTER_GROUPS: FooterGroup[] = [
   {
     heading: "Department Portals",
     links: [
-      { title: "Room Allotment & Calendar", href: "/rooms" },
       { title: "Faculty & Admin Portal", href: "/admin" },
       { title: "Contact Office", href: "/contact" },
     ],
