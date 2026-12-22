@@ -95,6 +95,10 @@ export function AdminRoomsPanel({
     return { year: now.getFullYear(), month: now.getMonth() };
   });
   const [roomFilterId, setRoomFilterId] = useState<string>("ALL");
+  const [selectedStartHour, setSelectedStartHour] = useState<string | null>(
+    null
+  );
+  const [selectedEndHour, setSelectedEndHour] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [msg, setMsg] = useState<{ type: "ok" | "err"; text: string } | null>(
     null
@@ -199,6 +203,77 @@ export function AdminRoomsPanel({
     [dayBookings]
   );
 
+  // Compute busy hours set for multi-hour contiguous selection
+  const busyHoursSet = useMemo(() => {
+    const busy = new Set<string>();
+    for (const hour of TIMELINE_HOURS) {
+      const slotStart = timeToMinutes(hour);
+      const slotEnd = slotStart + 60;
+      const hasBooking = dayActiveBookings.some((b) => {
+        const bs = timeToMinutes(b.startTime);
+        const be = timeToMinutes(b.endTime);
+        return bs < slotEnd && be > slotStart;
+      });
+      if (hasBooking) busy.add(hour);
+    }
+    return busy;
+  }, [dayActiveBookings]);
+
+  const selectedRange = useMemo(() => {
+    if (!selectedStartHour) return null;
+    const endH = selectedEndHour || selectedStartHour;
+    const i1 = TIMELINE_HOURS.indexOf(selectedStartHour);
+    const i2 = TIMELINE_HOURS.indexOf(endH);
+    if (i1 === -1 || i2 === -1) return null;
+    const lo = Math.min(i1, i2);
+    const hi = Math.max(i1, i2);
+    return {
+      lo,
+      hi,
+      startTime: TIMELINE_HOURS[lo],
+      endTime: addOneHour(TIMELINE_HOURS[hi]),
+      hoursCount: hi - lo + 1,
+    };
+  }, [selectedStartHour, selectedEndHour]);
+
+  function clearSelectedHours() {
+    setSelectedStartHour(null);
+    setSelectedEndHour(null);
+  }
+
+  function handleTimelineHourClick(hour: string) {
+    if (!selectedStartHour) {
+      setSelectedStartHour(hour);
+      setSelectedEndHour(hour);
+      return;
+    }
+    // Toggle off if clicking the sole selected hour
+    if (selectedStartHour === hour && (!selectedEndHour || selectedEndHour === hour)) {
+      clearSelectedHours();
+      return;
+    }
+    const i1 = TIMELINE_HOURS.indexOf(selectedStartHour);
+    const i2 = TIMELINE_HOURS.indexOf(hour);
+    const lo = Math.min(i1, i2);
+    const hi = Math.max(i1, i2);
+    // Check that no hour in between is already booked
+    const hasConflict = TIMELINE_HOURS.slice(lo, hi + 1).some((h) =>
+      busyHoursSet.has(h)
+    );
+    if (hasConflict) {
+      setMsg({
+        type: "err",
+        text: "Selected range includes a booked hour. Starting a new selection from " + hour + ".",
+      });
+      setSelectedStartHour(hour);
+      setSelectedEndHour(hour);
+      return;
+    }
+    setMsg(null);
+    setSelectedStartHour(TIMELINE_HOURS[lo]);
+    setSelectedEndHour(TIMELINE_HOURS[hi]);
+  }
+
   // Build calendar grid
   const monthLabel = useMemo(() => {
     return new Date(calendarMonth.year, calendarMonth.month, 1).toLocaleString(
@@ -265,6 +340,7 @@ export function AdminRoomsPanel({
     roomId?: string;
     date?: string;
     startTime?: string;
+    endTime?: string;
   }) {
     const activeRooms = rooms.filter((r) => r.isActive);
     const defaultRoomId =
@@ -281,7 +357,7 @@ export function AdminRoomsPanel({
       bookedByEmail: userEmail || "",
       bookingDate: opts?.date || selectedDate || todayIso(),
       startTime,
-      endTime: addOneHour(startTime),
+      endTime: opts?.endTime || addOneHour(startTime),
       notes: "",
     });
     setBookingModalOpen(true);
@@ -341,6 +417,7 @@ export function AdminRoomsPanel({
         return;
       }
       setSelectedDate(bookingForm.bookingDate);
+      clearSelectedHours();
       setBookingModalOpen(false);
       setTab("bookings");
       setMsg({ type: "ok", text: "Booking saved." });
@@ -536,13 +613,16 @@ export function AdminRoomsPanel({
                 </h2>
                 <p className="text-[11px] text-slate-500">
                   {dayActiveBookings.length} booked slot
-                  {dayActiveBookings.length === 1 ? "" : "s"} · Click any free
-                  slot to book
+                  {dayActiveBookings.length === 1 ? "" : "s"} · Click one hour or
+                  two free hours to select a multi-hour range
                 </p>
               </div>
               <select
                 value={roomFilterId}
-                onChange={(e) => setRoomFilterId(e.target.value)}
+                onChange={(e) => {
+                  setRoomFilterId(e.target.value);
+                  clearSelectedHours();
+                }}
                 className="h-8 px-2.5 border border-slate-300 bg-white text-xs"
               >
                 <option value="ALL">All Rooms</option>
@@ -554,13 +634,50 @@ export function AdminRoomsPanel({
               </select>
             </div>
 
+            {/* Multi-Hour Selection Action Bar */}
+            {selectedRange && (
+              <div className="px-4 py-2.5 bg-amber-50 border-b border-amber-200 flex flex-wrap items-center justify-between gap-2">
+                <div className="text-xs text-amber-950 font-medium">
+                  Selected:{" "}
+                  <strong className="font-mono">
+                    {selectedRange.startTime} – {selectedRange.endTime}
+                  </strong>{" "}
+                  ({selectedRange.hoursCount} hour
+                  {selectedRange.hoursCount === 1 ? "" : "s"})
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={clearSelectedHours}
+                    className="px-2.5 py-1.5 bg-white border border-amber-300 text-xs font-semibold text-amber-900 hover:bg-amber-100 cursor-pointer"
+                  >
+                    Clear
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      openCreateBooking({
+                        date: selectedDate,
+                        startTime: selectedRange.startTime,
+                        endTime: selectedRange.endTime,
+                      })
+                    }
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    Book {selectedRange.startTime}–{selectedRange.endTime}
+                  </button>
+                </div>
+              </div>
+            )}
+
             {loading ? (
               <div className="p-10 text-center text-sm text-slate-500">
                 Loading schedule...
               </div>
             ) : (
               <div className="divide-y divide-slate-100">
-                {TIMELINE_HOURS.map((hour) => {
+                {TIMELINE_HOURS.map((hour, idx) => {
                   const slotStart = timeToMinutes(hour);
                   const slotEnd = slotStart + 60;
                   const matching = dayActiveBookings.filter((b) => {
@@ -569,31 +686,51 @@ export function AdminRoomsPanel({
                     return bs < slotEnd && be > slotStart;
                   });
                   const isFree = matching.length === 0;
+                  const isSelected = Boolean(
+                    selectedRange &&
+                      idx >= selectedRange.lo &&
+                      idx <= selectedRange.hi
+                  );
 
                   return (
                     <div
                       key={hour}
                       className={`px-4 py-2.5 flex items-start gap-4 ${
-                        isFree ? "hover:bg-emerald-50/40" : "bg-slate-50/60"
+                        isSelected
+                          ? "bg-amber-50/70"
+                          : isFree
+                            ? "hover:bg-emerald-50/40"
+                            : "bg-slate-50/60"
                       }`}
                     >
-                      <span className="font-mono text-xs font-semibold text-slate-500 w-14 shrink-0 pt-1">
+                      <span
+                        className={`font-mono text-xs font-semibold w-14 shrink-0 pt-1 ${
+                          isSelected ? "text-amber-900" : "text-slate-500"
+                        }`}
+                      >
                         {hour}
                       </span>
 
                       {isFree ? (
                         <button
                           type="button"
-                          onClick={() =>
-                            openCreateBooking({
-                              date: selectedDate,
-                              startTime: hour,
-                            })
-                          }
-                          className="flex-1 text-left py-1 px-3 border border-dashed border-emerald-300 bg-emerald-50/40 hover:bg-emerald-50 text-xs text-emerald-800 font-medium flex items-center justify-between cursor-pointer"
+                          onClick={() => handleTimelineHourClick(hour)}
+                          className={`flex-1 text-left py-1.5 px-3 border text-xs font-medium flex items-center justify-between transition-colors cursor-pointer ${
+                            isSelected
+                              ? "border-amber-600 bg-amber-100 text-amber-950 font-semibold"
+                              : "border-dashed border-emerald-300 bg-emerald-50/40 hover:bg-emerald-50 text-emerald-800"
+                          }`}
                         >
-                          <span>Available — Click to book</span>
-                          <Plus className="w-3.5 h-3.5" />
+                          <span>
+                            {isSelected
+                              ? `Selected (${hour}–${addOneHour(hour)}) — Click another free hour to extend`
+                              : "Available — Click to select"}
+                          </span>
+                          {isSelected ? (
+                            <CheckCircle2 className="w-3.5 h-3.5 text-amber-800" />
+                          ) : (
+                            <Plus className="w-3.5 h-3.5" />
+                          )}
                         </button>
                       ) : (
                         <div className="flex-1 space-y-2">
@@ -750,7 +887,10 @@ export function AdminRoomsPanel({
                   <button
                     key={cell.iso}
                     type="button"
-                    onClick={() => setSelectedDate(cell.iso!)}
+                    onClick={() => {
+                      setSelectedDate(cell.iso!);
+                      clearSelectedHours();
+                    }}
                     className={`h-9 relative flex flex-col items-center justify-center text-xs font-semibold border transition-colors cursor-pointer ${
                       isSelected
                         ? "bg-slate-900 text-white border-slate-900"

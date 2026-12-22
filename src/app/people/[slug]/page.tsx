@@ -17,8 +17,8 @@ import {
 import {
   getFacultyMemberBySlug,
   getFacultyMembers,
-  getPublicScholars,
 } from "@/lib/cms";
+import type { PublicScholarItem } from "@/types";
 import { Button } from "@/components/ui/Button";
 import { SocialLinksBar } from "@/components/people/SocialLinksBar";
 
@@ -60,10 +60,8 @@ export default async function FacultyProfilePage({ params }: PageProps) {
     notFound();
   }
 
-  const supervisedScholars =
-    member.role === "faculty"
-      ? await getPublicScholars({ supervisorId: member.id })
-      : [];
+  // Public website profiles are strictly decoupled from the internal Student table.
+  const supervisedScholars: PublicScholarItem[] = [];
 
   return (
     <main className="theme-light bg-surface-base text-token-primary min-h-screen pt-24 sm:pt-28 pb-20">

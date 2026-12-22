@@ -127,17 +127,6 @@ export async function getFacultyMembers(options?: {
         selectedPublications: { orderBy: [{ year: "desc" }, { sortOrder: "asc" }] },
         coursesTaught: { orderBy: { sortOrder: "asc" } },
         laboratories: { orderBy: { sortOrder: "asc" } },
-        _count: {
-          select: {
-            supervisedStudents: {
-              where: {
-                programType: StudentProgram.PHD_SCHOLAR,
-                approvalStatus: ApprovalStatus.APPROVED,
-                isPublished: true,
-              },
-            },
-          },
-        },
       },
     });
 
@@ -161,7 +150,7 @@ export async function getFacultyMembers(options?: {
       socialLinks: parseSocialLinks(row.socialLinks, row.linkedinId),
       isPublished: row.isPublished,
       sortOrder: row.sortOrder,
-      scholarsCount: row._count.supervisedStudents,
+      scholarsCount: 0,
       selectedPublications: row.selectedPublications.map((p) => ({
         title: p.title,
         journal: p.journal,
