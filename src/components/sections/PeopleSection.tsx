@@ -40,6 +40,7 @@ export function PeopleSection({
   >("all");
   const [searchTerm, setSearchTerm] = useState("");
   const [advisorFilter, setAdvisorFilter] = useState("ALL");
+  const [groupByAdvisor, setGroupByAdvisor] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
   const topRef = useRef<HTMLElement>(null);
 
@@ -130,9 +131,45 @@ export function PeopleSection({
 
   const displayedCards = useMemo(() => {
     if (!isFullPage) return filteredCards.slice(0, 8);
+    if (activeTab === "scholar" && groupByAdvisor) return filteredCards;
     const start = (currentPage - 1) * PEOPLE_PAGE_SIZE;
     return filteredCards.slice(start, start + PEOPLE_PAGE_SIZE);
-  }, [isFullPage, filteredCards, currentPage]);
+  }, [isFullPage, activeTab, groupByAdvisor, filteredCards, currentPage]);
+
+  const scholarGroups = useMemo(() => {
+    if (activeTab !== "scholar") return [];
+    const map = new Map<
+      string,
+      {
+        key: string;
+        advisorName: string;
+        advisorSlug?: string;
+        advisorDesignation?: string;
+        scholars: UnifiedPersonCard[];
+      }
+    >();
+    const facultyById = new Map(members.map((m) => [m.id, m]));
+    for (const card of filteredCards) {
+      const key = card.supervisorId || "__unassigned__";
+      const fac = card.supervisorId ? facultyById.get(card.supervisorId) : undefined;
+      const existing = map.get(key) ?? {
+        key,
+        advisorName: card.supervisorName || "Department Research Scholars",
+        advisorSlug: fac?.slug,
+        advisorDesignation: fac?.designation,
+        scholars: [],
+      };
+      existing.scholars.push(card);
+      map.set(key, existing);
+    }
+    return Array.from(map.values()).sort((a, b) =>
+      a.key === "__unassigned__"
+        ? 1
+        : b.key === "__unassigned__"
+          ? -1
+          : a.advisorName.localeCompare(b.advisorName)
+    );
+  }, [activeTab, filteredCards, members]);
 
   return (
     <section
@@ -236,9 +273,93 @@ export function PeopleSection({
                 </span>
               </button>
             ))}
+
+            {isFullPage && activeTab === "scholar" && (
+              <label className="ml-auto inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer px-2">
+                <input
+                  type="checkbox"
+                  checked={groupByAdvisor}
+                  onChange={(e) => setGroupByAdvisor(e.target.checked)}
+                />
+                Group under Professor
+              </label>
+            )}
           </div>
         </Reveal>
 
+        {isFullPage && activeTab === "scholar" && groupByAdvisor ? (
+          <div className="space-y-10">
+            {scholarGroups.map((group) => (
+              <div key={group.key} className="space-y-4">
+                <div className="bg-white border border-slate-300 border-l-4 border-l-[var(--color-brand-copper)] px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-xs">
+                  <div>
+                    <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-token-accent block">
+                      FACULTY SUPERVISOR · {group.scholars.length}{" "}
+                      {group.scholars.length === 1 ? "SCHOLAR" : "SCHOLARS"}
+                    </span>
+                    <h3 className="font-serif text-xl text-slate-900">
+                      {group.advisorName}
+                    </h3>
+                    {group.advisorDesignation && (
+                      <p className="text-xs text-slate-500">
+                        {group.advisorDesignation}
+                      </p>
+                    )}
+                  </div>
+                  {group.advisorSlug && (
+                    <Link
+                      href={`/people/${group.advisorSlug}`}
+                      className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-token-accent hover:underline shrink-0"
+                    >
+                      View Professor Profile <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                  {group.scholars.map((card, idx) => (
+                    <Reveal key={card.id} index={idx} className="h-full">
+                      <Link
+                        href={card.href}
+                        className="group flex flex-col h-full bg-white border border-slate-300 overflow-hidden shadow-sm hover:shadow-xl hover:border-token-accent transition-all duration-300 focus-ring"
+                      >
+                        <div className="relative aspect-[3/4] w-full bg-[#E5E9EB] overflow-hidden">
+                          <Image
+                            src={card.image}
+                            alt={card.name}
+                            fill
+                            className="object-cover object-top portrait-filter"
+                            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                          />
+                          <div className="absolute top-2 right-2 bg-[#0F1B24]/85 text-amber-300 px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider">
+                            Ph.D. Scholar
+                          </div>
+                        </div>
+                        <div className="p-5 flex flex-col justify-between flex-1 border-t border-slate-200 bg-white">
+                          <div>
+                            <h4 className="font-sans text-sm sm:text-base font-bold text-slate-900 group-hover:text-token-accent transition-colors">
+                              {card.name}
+                            </h4>
+                            <p className="font-sans text-xs text-slate-500 mt-1 line-clamp-1">
+                              {card.subtitle}
+                            </p>
+                            <p className="font-sans text-xs text-slate-600 mt-2 line-clamp-2">
+                              {card.topics.slice(0, 2).join(", ")}
+                            </p>
+                          </div>
+                          <div className="mt-4 pt-3 border-t border-slate-200 flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-token-accent">
+                            <span>Scholar Profile</span>
+                            <ArrowRight className="w-3.5 h-3.5" />
+                          </div>
+                        </div>
+                      </Link>
+                    </Reveal>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {displayedCards.map((card, idx) => (
             <Reveal key={card.id} index={idx} className="h-full">
@@ -295,8 +416,9 @@ export function PeopleSection({
             </Reveal>
           ))}
         </div>
+        )}
 
-        {isFullPage && (
+        {isFullPage && !(activeTab === "scholar" && groupByAdvisor) && (
           <PaginationControls
             currentPage={currentPage}
             totalItems={filteredCards.length}

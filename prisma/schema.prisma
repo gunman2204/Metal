@@ -184,6 +184,8 @@ model Publication {
   journal   String
   year      Int
   doi       String?
+  linkUrl   String?
+  fileUrl   String?
   sortOrder Int           @default(0)
   faculty   FacultyMember @relation(fields: [facultyId], references: [id], onDelete: Cascade)
 

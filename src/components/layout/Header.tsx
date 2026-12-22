@@ -53,16 +53,16 @@ export function Header() {
             : "header-glass py-3.5 text-token-primary border-t-2 border-t-[var(--color-brand-copper)]"
         }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between gap-2 min-w-0">
             {/* Department Identity Logo: MME Logo + IIT Kharagpur Crest */}
             <Link
               href="/"
-              className="group flex items-center gap-3 focus-ring rounded-none pr-3 shrink-0"
+              className="group flex items-center gap-2 sm:gap-3 focus-ring rounded-none min-w-0 flex-1 lg:flex-initial pr-1 sm:pr-3"
               aria-label="Department of Metallurgical and Materials Engineering, IIT Kharagpur Homepage"
             >
               <div
-                className={`flex items-center gap-2 px-2 py-1 border transition-all shrink-0 ${
+                className={`flex items-center gap-1.5 sm:gap-2 px-1.5 sm:px-2 py-1 border transition-all shrink-0 ${
                   isTransparent
                     ? "border-white/30 bg-white/95 group-hover:border-white shadow-sm"
                     : "border-slate-300 bg-white group-hover:border-slate-400 shadow-xs"
@@ -73,34 +73,35 @@ export function Header() {
                   alt="MME Department Logo"
                   width={36}
                   height={36}
-                  className="w-8 h-8 sm:w-9 sm:h-9 object-contain shrink-0"
+                  className="w-6 h-6 sm:w-8 sm:h-8 object-contain shrink-0"
                   priority
                 />
-                <span className="h-6 w-px bg-slate-300 shrink-0" aria-hidden="true" />
+                <span className="h-5 sm:h-6 w-px bg-slate-300 shrink-0" aria-hidden="true" />
                 <Image
                   src="/media/iitkgp-logo.svg"
                   alt="IIT Kharagpur Official Crest"
                   width={32}
                   height={32}
-                  className="w-7 h-7 sm:w-8 sm:h-8 object-contain shrink-0"
+                  className="w-6 h-6 sm:w-8 sm:h-8 object-contain shrink-0"
                   priority
                 />
               </div>
 
-              <div className="flex flex-col">
+              <div className="flex flex-col min-w-0">
                 <span
-                  className={`font-sans text-[10px] sm:text-[11px] font-bold tracking-[0.22em] uppercase transition-colors ${
+                  className={`font-sans text-[10px] sm:text-[11px] font-bold tracking-[0.16em] sm:tracking-[0.22em] uppercase truncate transition-colors ${
                     isTransparent ? "text-[var(--color-brand-amber)]" : "text-[#B84315]"
                   }`}
                 >
                   IIT KHARAGPUR
                 </span>
                 <span
-                  className={`font-sans text-xs sm:text-[13px] font-semibold tracking-[0.05em] uppercase leading-tight transition-colors ${
+                  className={`font-sans text-[11px] sm:text-[13px] font-semibold tracking-[0.03em] sm:tracking-[0.05em] uppercase leading-tight truncate transition-colors ${
                     isTransparent ? "text-white" : "text-slate-900"
                   }`}
                 >
-                  Metallurgical & Materials Engineering
+                  <span className="sm:hidden">MME Department</span>
+                  <span className="hidden sm:inline">Metallurgical & Materials Engineering</span>
                 </span>
               </div>
             </Link>
@@ -219,7 +220,7 @@ export function Header() {
             </nav>
 
             {/* Header Right Actions: Search + Mobile Menu */}
-            <div className="flex items-center space-x-3">
+            <div className="flex items-center space-x-1.5 sm:space-x-3 shrink-0">
               {/* Architectural Hairline Divider */}
               <div
                 className={`hidden lg:block h-5 w-px transition-colors ${
@@ -231,7 +232,7 @@ export function Header() {
               {/* Clean, symmetrical search trigger */}
               <button
                 onClick={() => setIsSearchOpen(true)}
-                className={`inline-flex items-center gap-2 h-9 px-3 border text-xs font-mono transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand-copper)] cursor-pointer ${
+                className={`inline-flex items-center justify-center gap-2 h-9 px-2.5 sm:px-3 border text-xs font-mono transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-brand-copper)] cursor-pointer shrink-0 ${
                   isTransparent
                     ? "border-white/25 bg-white/10 text-white hover:bg-white/20 hover:border-white/40"
                     : "border-slate-300 bg-slate-100 text-slate-700 hover:bg-slate-200/80 hover:border-slate-400"
@@ -241,7 +242,7 @@ export function Header() {
               >
                 <Search className="w-3.5 h-3.5 text-token-accent shrink-0" />
                 <span
-                  className={`text-[11px] font-mono font-medium leading-none ${
+                  className={`hidden sm:inline text-[11px] font-mono font-medium leading-none ${
                     isTransparent ? "text-white/85" : "text-slate-600"
                   }`}
                 >
@@ -252,10 +253,10 @@ export function Header() {
               {/* Mobile menu trigger (Rectilinear) */}
               <button
                 onClick={() => setIsMobileNavOpen(true)}
-                className={`lg:hidden p-2 rounded-none focus-ring transition-colors ${
+                className={`lg:hidden p-1.5 sm:p-2 rounded-none focus-ring transition-colors shrink-0 ${
                   isTransparent
                     ? "text-white hover:bg-white/10"
-                    : "text-token-primary hover:bg-surface-sunken"
+                    : "text-slate-900 hover:bg-slate-100"
                 }`}
                 aria-label="Open mobile navigation menu"
               >

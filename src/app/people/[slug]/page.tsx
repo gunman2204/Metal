@@ -12,6 +12,7 @@ import {
   GraduationCap,
   Users,
   ArrowRight,
+  ExternalLink,
 } from "lucide-react";
 import {
   getFacultyMemberBySlug,
@@ -275,9 +276,9 @@ export default async function FacultyProfilePage({ params }: PageProps) {
                     Selected Publications
                   </h2>
                 </div>
-                <div className="divide-y divide-token-subtle">
+                <div className="divide-y divide-slate-200">
                   {member.selectedPublications.map((pub, idx) => (
-                    <div key={idx} className="py-4 first:pt-0 last:pb-0 space-y-1">
+                    <div key={idx} className="py-4 first:pt-0 last:pb-0 space-y-2">
                       <p className="font-sans text-sm sm:text-base font-semibold text-token-primary">
                         {pub.title}
                       </p>
@@ -287,6 +288,44 @@ export default async function FacultyProfilePage({ params }: PageProps) {
                           <span className="ml-2 font-mono">DOI: {pub.doi}</span>
                         )}
                       </p>
+                      {(pub.linkUrl || pub.fileUrl || pub.doi) && (
+                        <div className="flex flex-wrap gap-2 pt-0.5">
+                          {pub.linkUrl && (
+                            <a
+                              href={pub.linkUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 bg-slate-100 hover:bg-slate-200 border border-slate-300 text-[11px] font-semibold text-slate-800 transition-colors"
+                            >
+                              External Link <ExternalLink className="w-3 h-3" />
+                            </a>
+                          )}
+                          {pub.fileUrl && (
+                            <a
+                              href={pub.fileUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 bg-amber-50 hover:bg-amber-100 border border-amber-300 text-[11px] font-semibold text-amber-900 transition-colors"
+                            >
+                              Paper / File PDF <ExternalLink className="w-3 h-3" />
+                            </a>
+                          )}
+                          {!pub.linkUrl && pub.doi && (
+                            <a
+                              href={
+                                pub.doi.startsWith("http")
+                                  ? pub.doi
+                                  : `https://doi.org/${pub.doi}`
+                              }
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 bg-slate-100 hover:bg-slate-200 border border-slate-300 text-[11px] font-semibold text-slate-800 transition-colors"
+                            >
+                              Open DOI <ExternalLink className="w-3 h-3" />
+                            </a>
+                          )}
+                        </div>
+                      )}
                     </div>
                   ))}
                 </div>

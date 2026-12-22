@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { PhotoSource, Prisma } from "@prisma/client";
-import { getSessionFromRequest } from "@/lib/admin-auth";
+import { getSessionFromRequest, NO_STORE_HEADERS, verifyActiveSession } from "@/lib/admin-auth";
 import { cleanupOrphanedCloudinaryImages } from "@/lib/cloudinary-cleanup";
 import { prisma } from "@/lib/prisma";
 import { normalizeLinkedInId, parseSocialLinks } from "@/lib/social-links";
@@ -20,9 +20,12 @@ function asList(val: unknown): string[] {
 }
 
 export async function GET(request: NextRequest) {
-  const session = getSessionFromRequest(request);
+  const session = await verifyActiveSession(getSessionFromRequest(request));
   if (!session) {
-    return NextResponse.json({ ok: false, error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json(
+      { ok: false, error: "Unauthorized" },
+      { status: 401, headers: NO_STORE_HEADERS }
+    );
   }
 
   const requestedId =
@@ -66,6 +69,7 @@ export async function GET(request: NextRequest) {
       image: row.image,
       posterImage: row.posterImage ?? "",
       profileUrl: row.profileUrl ?? "",
+      isPublished: row.isPublished,
       linkedinId: row.linkedinId ?? "",
       socialLinks: parseSocialLinks(row.socialLinks, row.linkedinId),
       education: row.education.map((e) => e.degree),
@@ -78,15 +82,20 @@ export async function GET(request: NextRequest) {
         journal: p.journal,
         year: p.year,
         doi: p.doi ?? "",
+        linkUrl: p.linkUrl ?? "",
+        fileUrl: p.fileUrl ?? "",
       })),
     },
-  });
+  }, { headers: NO_STORE_HEADERS });
 }
 
 export async function POST(request: NextRequest) {
-  const session = getSessionFromRequest(request);
+  const session = await verifyActiveSession(getSessionFromRequest(request));
   if (!session) {
-    return NextResponse.json({ ok: false, error: "Unauthorized" }, { status: 401 });
+    return NextResponse.json(
+      { ok: false, error: "Unauthorized" },
+      { status: 401, headers: NO_STORE_HEADERS }
+    );
   }
 
   try {
@@ -138,6 +147,8 @@ export async function POST(request: NextRequest) {
         image: imageUrl,
         posterImage,
         profileUrl: body.profileUrl ? String(body.profileUrl).trim() : null,
+        isPublished:
+          body.isPublished === undefined ? undefined : Boolean(body.isPublished),
         linkedinId,
         photoSource: imageUrl.startsWith("/api/media/uploads/")
           ? PhotoSource.LOCAL
@@ -177,6 +188,8 @@ export async function POST(request: NextRequest) {
               journal: String(pub.journal ?? "").trim(),
               year: Number(pub.year) || new Date().getFullYear(),
               doi: pub.doi ? String(pub.doi).trim() : null,
+              linkUrl: pub.linkUrl ? String(pub.linkUrl).trim() : null,
+              fileUrl: pub.fileUrl ? String(pub.fileUrl).trim() : null,
               sortOrder,
             })),
         },

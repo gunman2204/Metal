@@ -37,6 +37,8 @@ export interface FacultyMember {
     journal: string;
     year: number;
     doi?: string;
+    linkUrl?: string;
+    fileUrl?: string;
   }[];
   coursesTaught?: string[];
   laboratories?: string[];
