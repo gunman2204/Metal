@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Plus, Copy, ExternalLink, Trash2, Check, Search } from "lucide-react";
+import { Plus, Copy, ExternalLink, Trash2, Check, Search, Users } from "lucide-react";
 import { apiMutate } from "@/lib/api-client";
 import type { StudentIntakeFormItem, StudentProgramType } from "@/types";
 
@@ -13,7 +13,13 @@ const PROGRAM_OPTIONS: Array<{ value: StudentProgramType; label: string }> = [
   { value: "DUAL_DEGREE", label: "Dual Degree" },
 ];
 
-export function AdminFormsPanel({ mode }: { mode: "ADMIN" | "FACULTY" }) {
+export function AdminFormsPanel({
+  mode,
+  onViewSubmissions,
+}: {
+  mode: "ADMIN" | "FACULTY";
+  onViewSubmissions?: (formId?: string, formTitle?: string) => void;
+}) {
   const [forms, setForms] = useState<StudentIntakeFormItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
@@ -23,6 +29,7 @@ export function AdminFormsPanel({ mode }: { mode: "ADMIN" | "FACULTY" }) {
   const [statusFilter, setStatusFilter] = useState<"ALL" | "ACTIVE" | "PAUSED">(
     "ALL"
   );
+  const [showCreateForm, setShowCreateForm] = useState(true);
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -154,20 +161,39 @@ export function AdminFormsPanel({ mode }: { mode: "ADMIN" | "FACULTY" }) {
             {stats.active}
           </span>
         </div>
-        <div className="bg-white border border-slate-300 p-4">
-          <span className="text-[11px] font-mono uppercase tracking-wider text-slate-500 block">
-            Total Submissions
+        <button
+          type="button"
+          onClick={() => onViewSubmissions?.()}
+          className="bg-amber-50 border border-amber-200 hover:border-amber-400 p-4 text-left transition-colors cursor-pointer"
+        >
+          <span className="text-[11px] font-mono uppercase tracking-wider text-amber-800 block">
+            Total Submissions {onViewSubmissions ? "· Click to View" : ""}
           </span>
-          <span className="font-serif text-3xl text-slate-900 mt-1 block">
+          <span className="font-serif text-3xl text-amber-900 mt-1 block">
             {stats.submissions}
           </span>
-        </div>
+        </button>
       </div>
 
-      {/* Create New Form */}
+      {/* Create New Form Toggle + Panel */}
+      <div className="flex items-center justify-between">
+        <h2 className="font-serif text-lg text-slate-900">
+          Intake Form Links
+        </h2>
+        <button
+          type="button"
+          onClick={() => setShowCreateForm((v) => !v)}
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 cursor-pointer"
+        >
+          <Plus className="w-3.5 h-3.5" />
+          {showCreateForm ? "Hide Create Form" : "New Intake Form"}
+        </button>
+      </div>
+
+      {showCreateForm && (
       <form
         onSubmit={handleCreate}
-        className="bg-white border border-slate-300 p-6 space-y-4 shadow-sm"
+        className="bg-white border border-slate-300 p-5 space-y-4 shadow-sm"
       >
         <div>
           <h2 className="font-serif text-xl text-slate-900">
@@ -274,6 +300,7 @@ export function AdminFormsPanel({ mode }: { mode: "ADMIN" | "FACULTY" }) {
           </button>
         </div>
       </form>
+      )}
 
       {/* Active & Past Forms with Search & Status Filter */}
       <div className="bg-white border border-slate-300 overflow-hidden shadow-sm">
@@ -337,9 +364,21 @@ export function AdminFormsPanel({ mode }: { mode: "ADMIN" | "FACULTY" }) {
                     >
                       {f.isActive ? "ACTIVE" : "PAUSED"}
                     </span>
-                    <span className="text-[10px] font-mono uppercase px-2 py-0.5 bg-amber-50 text-amber-900 border border-amber-200">
-                      {f.submissionCount} submissions
-                    </span>
+                    <button
+                      type="button"
+                      onClick={() => onViewSubmissions?.(f.id, f.title)}
+                      disabled={!onViewSubmissions}
+                      className={`inline-flex items-center gap-1 text-[10px] font-mono uppercase px-2 py-0.5 border ${
+                        onViewSubmissions
+                          ? "bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100 cursor-pointer"
+                          : "bg-amber-50 text-amber-900 border-amber-200"
+                      }`}
+                    >
+                      <Users className="w-3 h-3" />
+                      {f.submissionCount} submission
+                      {f.submissionCount === 1 ? "" : "s"}
+                      {onViewSubmissions ? " · View" : ""}
+                    </button>
                   </div>
                   <p className="text-xs text-slate-500 font-mono truncate">
                     /forms/{f.token} · {f.allowedPrograms.join(", ")}
@@ -350,6 +389,16 @@ export function AdminFormsPanel({ mode }: { mode: "ADMIN" | "FACULTY" }) {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  {onViewSubmissions && (
+                    <button
+                      type="button"
+                      onClick={() => onViewSubmissions(f.id, f.title)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 border border-amber-300 bg-amber-50 text-amber-900 text-xs font-semibold hover:bg-amber-100 cursor-pointer"
+                    >
+                      <Users className="w-3.5 h-3.5" />
+                      View Submissions
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => copyLink(f)}

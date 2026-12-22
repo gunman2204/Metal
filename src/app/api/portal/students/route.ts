@@ -32,6 +32,8 @@ export async function GET(request: NextRequest) {
         programType: sp.get("programType") || undefined,
         approvalStatus: sp.get("approvalStatus") || undefined,
         batchYear: sp.get("batchYear") || undefined,
+        submittedFormId: sp.get("submittedFormId") || undefined,
+        onlySubmissions: sp.get("onlySubmissions") === "true",
         search: sp.get("search") || undefined,
         page: Number.isFinite(pageParam) ? pageParam : 1,
         pageSize: Number.isFinite(pageSizeParam) ? pageSizeParam : 25,

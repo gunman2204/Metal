@@ -3,6 +3,7 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ArrowUp, ExternalLink, Mail, MapPin, Phone } from "lucide-react";
 import { FOOTER_GROUPS } from "@/config/footer";
 import { SITE_CONFIG } from "@/config/site";
@@ -55,6 +56,10 @@ function InstagramIcon({ className = "w-4 h-4" }: { className?: string }) {
 }
 
 export function Footer({ siteConfig }: FooterProps) {
+  const pathname = usePathname();
+  if (pathname?.startsWith("/admin")) {
+    return null;
+  }
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };

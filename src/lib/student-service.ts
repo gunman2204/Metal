@@ -161,6 +161,8 @@ function buildStudentWhere(filters?: {
   programType?: string;
   approvalStatus?: string;
   batchYear?: string;
+  submittedFormId?: string;
+  onlySubmissions?: boolean;
   search?: string;
 }): Prisma.StudentWhereInput {
   const where: Prisma.StudentWhereInput = {};
@@ -179,6 +181,11 @@ function buildStudentWhere(filters?: {
   }
   if (filters?.batchYear && filters.batchYear !== "ALL") {
     where.batchYear = filters.batchYear;
+  }
+  if (filters?.submittedFormId) {
+    where.submittedFormId = filters.submittedFormId;
+  } else if (filters?.onlySubmissions) {
+    where.submittedFormId = { not: null };
   }
   if (filters?.search && filters.search.trim()) {
     const q = filters.search.trim();
@@ -240,6 +247,8 @@ export async function listStudentsPaginated(filters?: {
   programType?: string;
   approvalStatus?: string;
   batchYear?: string;
+  submittedFormId?: string;
+  onlySubmissions?: boolean;
   search?: string;
   page?: number;
   pageSize?: number;

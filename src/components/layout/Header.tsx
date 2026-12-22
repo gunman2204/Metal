@@ -44,6 +44,10 @@ export function Header() {
   // Transparent only when on the homepage hero and not scrolled
   const isTransparent = isHome && !isScrolled;
 
+  if (pathname?.startsWith("/admin")) {
+    return null;
+  }
+
   return (
     <>
       <header

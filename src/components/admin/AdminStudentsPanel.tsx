@@ -96,9 +96,19 @@ function emptyStudentForm(forcedSupervisorId?: string) {
 export function AdminStudentsPanel({
   mode,
   facultyId,
+  defaultApprovalFilter = "ALL",
+  submittedFormId,
+  submittedFormTitle,
+  onlySubmissions = false,
+  onClearFormFilter,
 }: {
   mode: "ADMIN" | "FACULTY";
   facultyId?: string;
+  defaultApprovalFilter?: string;
+  submittedFormId?: string;
+  submittedFormTitle?: string;
+  onlySubmissions?: boolean;
+  onClearFormFilter?: () => void;
 }) {
   const [items, setItems] = useState<StudentItem[]>([]);
   const [facultyList, setFacultyList] = useState<FacultyOption[]>([]);
@@ -111,8 +121,13 @@ export function AdminStudentsPanel({
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [programFilter, setProgramFilter] = useState<string>("ALL");
-  const [approvalFilter, setApprovalFilter] = useState<string>("ALL");
-  const [batchFilter, setBatchFilter] = useState<string>("ALL");
+  const [approvalFilter, setApprovalFilter] = useState<string>(
+    defaultApprovalFilter
+  );
+  const currentYearStr = String(new Date().getFullYear());
+  const [batchFilter, setBatchFilter] = useState<string>(
+    submittedFormId || onlySubmissions ? "ALL" : currentYearStr
+  );
   const [advisorFilter, setAdvisorFilter] = useState<string>("ALL");
   const [groupByYear, setGroupByYear] = useState(true);
   const [viewMode, setViewMode] = useState<EditorViewMode>("normal");
@@ -182,6 +197,8 @@ export function AdminStudentsPanel({
       if (approvalFilter !== "ALL") qs.set("approvalStatus", approvalFilter);
       if (batchFilter !== "ALL") qs.set("batchYear", batchFilter);
       if (advisorFilter !== "ALL") qs.set("supervisorId", advisorFilter);
+      if (submittedFormId) qs.set("submittedFormId", submittedFormId);
+      if (onlySubmissions && !submittedFormId) qs.set("onlySubmissions", "true");
       if (debouncedSearch) qs.set("search", debouncedSearch);
 
       const res = await fetch(`/api/portal/students?${qs.toString()}`);
@@ -234,6 +251,8 @@ export function AdminStudentsPanel({
     approvalFilter,
     batchFilter,
     advisorFilter,
+    submittedFormId,
+    onlySubmissions,
     debouncedSearch,
   ]);
 
@@ -784,77 +803,116 @@ export function AdminStudentsPanel({
         </div>
       )}
 
-      {/* Program KPI Strip */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
-        {[
-          { key: "ALL", label: "All Students", count: counts.total },
-          { key: "PHD_SCHOLAR", label: "Ph.D. Scholars", count: counts.PHD_SCHOLAR },
-          { key: "UG", label: "UG (B.Tech)", count: counts.UG },
-          { key: "PG", label: "PG (M.Tech)", count: counts.PG },
-          { key: "FIVE_YEAR", label: "5-Year Int.", count: counts.FIVE_YEAR },
-          { key: "DUAL_DEGREE", label: "Dual Degree", count: counts.DUAL_DEGREE },
-        ].map((tile) => (
+      {/* Compact Form-Filter Banner (when viewing submissions from a form) */}
+      {(submittedFormId || onlySubmissions) && (
+        <div className="bg-amber-50 border border-amber-200 px-4 py-2.5 text-xs text-amber-950 flex flex-wrap items-center justify-between gap-2">
+          <span>
+            {submittedFormId ? (
+              <>
+                Showing submissions for form:{" "}
+                <strong>{submittedFormTitle || submittedFormId}</strong>
+              </>
+            ) : (
+              <>
+                Showing all <strong>student intake form submissions</strong>.
+              </>
+            )}
+          </span>
+          {onClearFormFilter && (
+            <button
+              type="button"
+              onClick={onClearFormFilter}
+              className="inline-flex items-center gap-1 px-2.5 py-1 bg-white border border-amber-300 text-amber-900 font-semibold hover:bg-amber-100 cursor-pointer"
+            >
+              <X className="w-3 h-3" /> Show All Students
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Clean Single-Row Program Filter Tabs */}
+      <div className="bg-white border border-slate-200 px-3 py-2 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {[
+            { key: "ALL", label: "All", count: counts.total },
+            { key: "PHD_SCHOLAR", label: "Ph.D.", count: counts.PHD_SCHOLAR },
+            { key: "UG", label: "UG", count: counts.UG },
+            { key: "PG", label: "PG", count: counts.PG },
+            { key: "FIVE_YEAR", label: "5-Year", count: counts.FIVE_YEAR },
+            { key: "DUAL_DEGREE", label: "Dual Degree", count: counts.DUAL_DEGREE },
+          ].map((tile) => {
+            const active =
+              programFilter === tile.key && approvalFilter === "ALL";
+            return (
+              <button
+                key={tile.key}
+                type="button"
+                onClick={() => {
+                  setProgramFilter(tile.key);
+                  setApprovalFilter("ALL");
+                  setBatchFilter("ALL");
+                  setPage(1);
+                }}
+                className={`inline-flex items-center gap-2 px-3 py-1.5 text-xs font-semibold border transition-colors cursor-pointer ${
+                  active
+                    ? "bg-slate-900 text-white border-slate-900"
+                    : "bg-slate-50 text-slate-700 border-slate-200 hover:border-slate-400"
+                }`}
+              >
+                <span>{tile.label}</span>
+                <span
+                  className={`font-mono text-[10px] px-1.5 py-0.5 ${
+                    active
+                      ? "bg-white/15 text-white"
+                      : "bg-white text-slate-500 border border-slate-200"
+                  }`}
+                >
+                  {tile.count}
+                </span>
+              </button>
+            );
+          })}
+
           <button
-            key={tile.key}
             type="button"
             onClick={() => {
-              setProgramFilter(tile.key);
-              setApprovalFilter("ALL");
-              setBatchFilter("ALL");
+              setProgramFilter("ALL");
+              setApprovalFilter(
+                approvalFilter === "PENDING_REVIEW" ? "ALL" : "PENDING_REVIEW"
+              );
               setPage(1);
             }}
-            className={`p-3 border text-left transition-colors cursor-pointer ${
-              programFilter === tile.key && approvalFilter === "ALL"
-                ? "bg-slate-900 text-white border-slate-900"
-                : "bg-white text-slate-800 border-slate-200 hover:border-slate-400"
+            className={`inline-flex items-center gap-2 px-3 py-1.5 text-xs font-semibold border transition-colors cursor-pointer ${
+              approvalFilter === "PENDING_REVIEW"
+                ? "bg-amber-700 text-white border-amber-700"
+                : "bg-amber-50 text-amber-900 border-amber-200 hover:border-amber-400"
             }`}
           >
-            <span className="block text-[10px] font-mono uppercase tracking-wider opacity-75">
-              {tile.label}
+            <span>Pending</span>
+            <span
+              className={`font-mono text-[10px] px-1.5 py-0.5 ${
+                approvalFilter === "PENDING_REVIEW"
+                  ? "bg-white/20 text-white"
+                  : "bg-white text-amber-800 border border-amber-200"
+              }`}
+            >
+              {counts.pending}
             </span>
-            <span className="font-serif text-2xl">{tile.count}</span>
           </button>
-        ))}
+        </div>
 
-        <button
-          type="button"
-          onClick={() => {
-            setProgramFilter("ALL");
-            setApprovalFilter(
-              approvalFilter === "PENDING_REVIEW" ? "ALL" : "PENDING_REVIEW"
-            );
-            setPage(1);
-          }}
-          className={`p-3 border text-left transition-colors cursor-pointer ${
-            approvalFilter === "PENDING_REVIEW"
-              ? "bg-amber-700 text-white border-amber-700"
-              : "bg-amber-50 text-amber-900 border-amber-200 hover:border-amber-400"
-          }`}
-        >
-          <span className="block text-[10px] font-mono uppercase tracking-wider">
-            Pending Review
-          </span>
-          <span className="font-serif text-2xl">{counts.pending}</span>
-        </button>
-      </div>
-
-      {/* Privacy Notice Banner */}
-      <div className="bg-slate-900 text-white px-4 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2">
-        <span>
-          <strong>Visibility Rule:</strong> Only approved{" "}
-          <span className="text-amber-300 font-semibold">Ph.D. Research Scholars</span>{" "}
-          with Public toggle enabled appear on the department website. UG, PG,
-          5-Year, and Dual Degree records stay strictly private.
-        </span>
+        <p className="text-[11px] text-slate-500">
+          Internal database — completely independent from public website profiles.
+        </p>
       </div>
 
       {/* Year-Wise Batch Quick Selector */}
       {yearBuckets.length > 0 && (
-        <div className="bg-white border border-slate-200 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="bg-white border border-slate-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-slate-500 mr-1.5">
+            <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-slate-500 mr-1">
               <Calendar className="w-3.5 h-3.5 text-amber-700" />
-              Batch Year:
+              Batch:
             </span>
             <button
               type="button"
@@ -868,7 +926,7 @@ export function AdminStudentsPanel({
                   : "bg-slate-50 text-slate-700 border-slate-200 hover:border-slate-400"
               }`}
             >
-              All Years
+              All
             </button>
             {yearBuckets.slice(0, 8).map((yb) => (
               <button
@@ -892,27 +950,27 @@ export function AdminStudentsPanel({
             ))}
           </div>
 
-          <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer shrink-0">
+          <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-600 cursor-pointer shrink-0">
             <input
               type="checkbox"
               checked={groupByYear}
               onChange={(e) => setGroupByYear(e.target.checked)}
             />
-            Group rows year-wise
+            Group year-wise
           </label>
         </div>
       )}
 
-      {/* Filters + Actions */}
-      <div className="bg-white border border-slate-200 p-4 flex flex-wrap items-center gap-3 justify-between">
-        <div className="flex flex-wrap items-center gap-2 flex-1">
-          <div className="relative min-w-[220px] flex-1 max-w-xs">
+      {/* Clean Single-Row Filters + Actions */}
+      <div className="bg-white border border-slate-200 px-3 py-2.5 flex flex-col xl:flex-row xl:items-center gap-2.5 justify-between">
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 flex-1 min-w-0">
+          <div className="relative flex-1 min-w-[200px] max-w-sm">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search name, roll no, email..."
-              className="w-full pl-9 pr-3 py-2 border border-slate-300 text-xs"
+              className="w-full h-9 pl-9 pr-3 border border-slate-300 text-xs focus:outline-none focus:border-slate-900"
             />
           </div>
 
@@ -922,7 +980,7 @@ export function AdminStudentsPanel({
               setBatchFilter(e.target.value);
               setPage(1);
             }}
-            className="px-2.5 py-2 border border-slate-300 text-xs bg-white"
+            className="h-9 px-2.5 border border-slate-300 text-xs bg-white shrink-0"
           >
             <option value="ALL">All Batches</option>
             {yearBuckets.map((yb) => (
@@ -939,7 +997,7 @@ export function AdminStudentsPanel({
                 setAdvisorFilter(e.target.value);
                 setPage(1);
               }}
-              className="px-2.5 py-2 border border-slate-300 text-xs bg-white max-w-[200px]"
+              className="h-9 px-2.5 border border-slate-300 text-xs bg-white max-w-[200px] shrink-0"
             >
               <option value="ALL">All Advisors</option>
               {facultyList.map((f) => (
@@ -951,28 +1009,28 @@ export function AdminStudentsPanel({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <ViewModeToggle mode={viewMode} onChange={setViewMode} />
           <button
             type="button"
             onClick={exportCsv}
-            className="inline-flex items-center gap-1.5 px-3 py-2 border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+            className="h-9 inline-flex items-center gap-1.5 px-3 border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
           >
-            <Download className="w-3.5 h-3.5" /> Export CSV
+            <Download className="w-3.5 h-3.5" /> CSV
           </button>
           {mode === "ADMIN" && (
             <button
               type="button"
               onClick={() => setCsvOpen((v) => !v)}
-              className="inline-flex items-center gap-1.5 px-3 py-2 border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+              className="h-9 inline-flex items-center gap-1.5 px-3 border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
             >
-              <Upload className="w-3.5 h-3.5" /> Import CSV
+              <Upload className="w-3.5 h-3.5" /> Import
             </button>
           )}
           <button
             type="button"
             onClick={openCreate}
-            className="inline-flex items-center gap-1.5 px-4 py-2 bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 cursor-pointer"
+            className="h-9 inline-flex items-center gap-1.5 px-4 bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             {mode === "FACULTY" ? "Add Scholar / Student" : "Add Student"}

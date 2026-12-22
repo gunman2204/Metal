@@ -28,12 +28,11 @@ import {
   Lock,
   ArrowUp,
   ArrowDown,
-  ClipboardList,
   Shield,
-  UserCheck,
   UserCog,
   HelpCircle,
   CalendarDays,
+  Globe,
 } from "lucide-react";
 import { CloudinaryImageUpload } from "@/components/admin/CloudinaryImageUpload";
 import { AdminOverviewPanel } from "@/components/admin/AdminOverviewPanel";
@@ -76,136 +75,115 @@ interface TabDef {
 const ADMIN_TABS: TabDef[] = [
   {
     id: "overview",
-    label: "Dashboard Home",
+    label: "Overview",
     group: "Start",
-    description: "Department overview, pending approvals, and quick shortcuts.",
+    description: "Department summary and quick links to all 6 website sections.",
     icon: LayoutDashboard,
   },
+  // 1. ABOUT
   {
-    id: "students",
-    label: "Students & Scholars",
-    group: "People & Students",
-    description:
-      "Browse thousands of UG, PG, 5-Year, Dual Degree, and Ph.D. scholars by batch year.",
-    icon: UserCheck,
-  },
-  {
-    id: "forms",
-    label: "Student Self-Forms",
-    group: "People & Students",
-    description:
-      "Create shareable collection links for students to submit their own profiles.",
-    icon: ClipboardList,
-  },
-  {
-    id: "people",
-    label: "Faculty & Staff",
-    group: "People & Students",
-    description:
-      "Manage faculty profiles, office locations, research interests, and portrait photos.",
-    icon: Users,
-  },
-  {
-    id: "accounts",
-    label: "Faculty Login Emails",
-    group: "People & Students",
-    description:
-      "Authorize @iitkgp.ac.in faculty accounts for self-service & room booking.",
-    icon: Shield,
-  },
-  {
-    id: "rooms",
-    label: "Rooms & Calendar",
-    group: "Rooms & Facilities",
-    description:
-      "Add department halls/classrooms, view availability, and approve room requests.",
-    icon: CalendarDays,
-  },
-  {
-    id: "facilities",
-    label: "Labs & Facilities",
-    group: "Rooms & Facilities",
-    description:
-      "Update laboratory equipment lists, faculty in-charge, and booking notes.",
-    icon: FlaskConical,
-  },
-  {
-    id: "research",
-    label: "Research Areas",
-    group: "Academics & Research",
-    description: "Edit core research pillars and thematic thrust descriptions.",
-    icon: Atom,
-  },
-  {
-    id: "projects",
-    label: "Sponsored Projects",
-    group: "Academics & Research",
-    description: "Manage funded R&D projects, agencies, grants, and PIs.",
-    icon: Briefcase,
-  },
-  {
-    id: "publications",
-    label: "Publications",
-    group: "Academics & Research",
-    description: "Maintain highlighted departmental research publications.",
-    icon: FileText,
-  },
-  {
-    id: "programs",
-    label: "Degree Programs",
-    group: "Academics & Research",
-    description: "Edit B.Tech, Dual Degree, M.Tech, and Ph.D. program details.",
-    icon: GraduationCap,
-  },
-  {
-    id: "courses",
-    label: "Courses",
-    group: "Academics & Research",
-    description: "Update departmental course codes, credits, and instructors.",
-    icon: BookOpen,
-  },
-  {
-    id: "news",
-    label: "News & Events",
-    group: "Website & Notices",
-    description: "Publish department news, seminars, awards, and events.",
-    icon: Newspaper,
+    id: "settings",
+    label: "Homepage & About",
+    group: "1. About",
+    description: "Hero carousel slides, notice sticker, and contact info.",
+    icon: Settings,
   },
   {
     id: "alumni",
     label: "Notable Alumni",
-    group: "Website & Notices",
+    group: "1. About",
     description: "Showcase distinguished alumni stories and achievements.",
     icon: Award,
   },
   {
     id: "media",
     label: "Gallery & Videos",
-    group: "Website & Notices",
+    group: "1. About",
     description: "Manage virtual tour videos and photo gallery highlights.",
     icon: Film,
+  },
+  // 2. RESEARCH
+  {
+    id: "research",
+    label: "Research Areas",
+    group: "2. Research",
+    description: "Edit core research pillars and thematic thrust descriptions.",
+    icon: Atom,
+  },
+  {
+    id: "projects",
+    label: "Sponsored Projects",
+    group: "2. Research",
+    description: "Manage funded R&D projects, agencies, grants, and PIs.",
+    icon: Briefcase,
+  },
+  {
+    id: "publications",
+    label: "Publications",
+    group: "2. Research",
+    description: "Maintain highlighted departmental research publications.",
+    icon: FileText,
+  },
+  // 3. PEOPLE (Website Profiles: Faculty, Ph.D. Scholars, Staff)
+  {
+    id: "people",
+    label: "Faculty & Ph.D. Profiles",
+    group: "3. People",
+    description:
+      "Manage public website profiles for faculty, Ph.D. scholars, and staff.",
+    icon: Users,
+  },
+  {
+    id: "accounts",
+    label: "Faculty Login Emails",
+    group: "3. People",
+    description: "Authorize faculty accounts for self-service & rooms.",
+    icon: Shield,
+  },
+  // 4. ACADEMICS
+  {
+    id: "programs",
+    label: "Degree Programs",
+    group: "4. Academics",
+    description: "Edit B.Tech, Dual Degree, M.Tech, and Ph.D. programs.",
+    icon: GraduationCap,
+  },
+  {
+    id: "courses",
+    label: "Courses",
+    group: "4. Academics",
+    description: "Update course codes, credits, and instructors.",
+    icon: BookOpen,
+  },
+  // 5. FACILITIES
+  {
+    id: "facilities",
+    label: "Labs & Facilities",
+    group: "5. Facilities",
+    description: "Update laboratory equipment lists and in-charge details.",
+    icon: FlaskConical,
   },
   {
     id: "cloudinary",
     label: "Uploaded Photos",
-    group: "Website & Notices",
-    description: "Browse or clean up uploaded images stored locally or in cloud.",
+    group: "5. Facilities",
+    description: "Browse or clean up uploaded images.",
     icon: Cloud,
+  },
+  // 6. NEWS
+  {
+    id: "news",
+    label: "News & Events",
+    group: "6. News",
+    description: "Publish department news, seminars, awards, and events.",
+    icon: Newspaper,
   },
   {
     id: "inquiries",
     label: "Contact Messages",
-    group: "Website & Notices",
-    description: "Read and update messages submitted from the Contact page.",
+    group: "6. News",
+    description: "Read messages submitted from the Contact page.",
     icon: Inbox,
-  },
-  {
-    id: "settings",
-    label: "Homepage & Notices",
-    group: "Website & Notices",
-    description:
-      "Customize hero carousel slides, side notice ribbon, and contact info.",
-    icon: Settings,
   },
 ];
 
@@ -216,27 +194,6 @@ const FACULTY_TABS: TabDef[] = [
     group: "Faculty Portal",
     description: "Update your personal biography, cover photo, and links.",
     icon: UserCog,
-  },
-  {
-    id: "students",
-    label: "My Scholars & Students",
-    group: "Faculty Portal",
-    description: "Manage research scholars and students supervised by you.",
-    icon: UserCheck,
-  },
-  {
-    id: "forms",
-    label: "Issue Student Forms",
-    group: "Faculty Portal",
-    description: "Generate intake links for students in your research group.",
-    icon: ClipboardList,
-  },
-  {
-    id: "rooms",
-    label: "Rooms & Calendar",
-    group: "Faculty Portal",
-    description: "Check seminar hall & classroom slots and book rooms online.",
-    icon: CalendarDays,
   },
 ];
 
@@ -890,26 +847,51 @@ export default function AdminPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 pt-24 pb-16">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-slate-50 text-slate-900 pt-6 pb-12">
+      <div className="w-full px-4 sm:px-6 lg:px-8">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200">
+        <div className="bg-white border border-slate-200 px-5 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
-            <span className="font-mono text-xs font-bold uppercase tracking-widest text-amber-700">
+            <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-amber-700">
               {session?.role === "FACULTY"
                 ? `FACULTY SELF-SERVICE · ${session.email ?? ""}`
-                : "DEPARTMENT WEBSITE & STUDENT MANAGER"}
+                : "MME ADMINISTRATION"}
             </span>
-            <h1 className="font-serif text-2xl sm:text-3xl text-slate-900 mt-1">
+            <h1 className="font-serif text-2xl text-slate-900 mt-0.5">
               {session?.role === "FACULTY"
                 ? `Welcome, ${session.name ?? "Faculty Member"}`
-                : "MME Admin Panel"}
+                : "Website Management"}
             </h1>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Changes saved here update the department website automatically.
-            </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Simple Workspace Switcher */}
+            <nav
+              aria-label="Management workspaces"
+              className="inline-flex items-center border border-slate-300 bg-slate-50 p-0.5"
+            >
+              <Link
+                href="/admin"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-slate-900 text-white"
+              >
+                <Globe className="w-3.5 h-3.5 text-amber-300" />
+                {session?.role === "FACULTY" ? "My Profile" : "Website"}
+              </Link>
+              <Link
+                href="/admin/students"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-white"
+              >
+                <Users className="w-3.5 h-3.5" />
+                Students
+              </Link>
+              <Link
+                href="/admin/rooms"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-white"
+              >
+                <CalendarDays className="w-3.5 h-3.5" />
+                Rooms
+              </Link>
+            </nav>
+
             <button
               type="button"
               onClick={() => setShowGuide((v) => !v)}
@@ -920,14 +902,14 @@ export default function AdminPage() {
             </button>
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 border border-slate-300 bg-white text-xs font-semibold hover:bg-slate-100"
+              className="inline-flex items-center gap-1.5 px-3 py-2 border border-slate-300 bg-white text-xs font-semibold hover:bg-slate-100"
             >
               <ExternalLink className="w-3.5 h-3.5" />
               View Live Site
             </Link>
             <button
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 border border-slate-300 bg-white text-xs font-semibold text-red-700 hover:bg-red-50 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-2 border border-slate-300 bg-white text-xs font-semibold text-red-700 hover:bg-red-50 cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
               Sign Out
@@ -952,7 +934,7 @@ export default function AdminPage() {
           </div>
         )}
 
-        {/* Mobile Section Dropdown */}
+        {/* Mobile Section Dropdown (Sections Only) */}
         <div className="lg:hidden pt-4 pb-2">
           <label
             htmlFor="mobile-section-select"
@@ -962,86 +944,157 @@ export default function AdminPage() {
           </label>
           <select
             id="mobile-section-select"
-            value={activeTab}
+            value={visibleTabs.find((t) => t.id === activeTab)?.group ?? "Start"}
             onChange={(e) => {
-              setActiveTab(e.target.value as AdminTabId);
-              setSearch("");
-              setStatusMsg(null);
+              const firstInGroup = visibleTabs.find(
+                (t) => t.group === e.target.value
+              );
+              if (firstInGroup) {
+                setActiveTab(firstInGroup.id);
+                setSearch("");
+                setStatusMsg(null);
+              }
             }}
             className="w-full px-3 py-2.5 bg-white border border-slate-300 text-sm font-semibold text-slate-900"
           >
-            {visibleTabs.map((tab) => (
-              <option key={tab.id} value={tab.id}>
-                {tab.group} — {tab.label}
-              </option>
-            ))}
+            {Array.from(new Set(visibleTabs.map((t) => t.group))).map(
+              (groupName) => (
+                <option key={groupName} value={groupName}>
+                  {groupName}
+                </option>
+              )
+            )}
           </select>
         </div>
 
-        {/* Grouped Sidebar + Main Workspace */}
-        <div className="pt-6 lg:grid lg:grid-cols-[248px_1fr] lg:gap-7 items-start">
-          {/* Desktop Left Sidebar */}
-          <aside className="hidden lg:block bg-white border border-slate-200 p-3 space-y-5 sticky top-24">
+        {/* Clean Sections-Only Sidebar + Main Tabbed Section Workspace */}
+        <div className="pt-5 lg:grid lg:grid-cols-[216px_1fr] lg:gap-6 items-start">
+          {/* Desktop Left Sidebar — ONLY Section Names */}
+          <aside className="hidden lg:block bg-white border border-slate-200 p-2.5 space-y-1 sticky top-6">
             {Array.from(new Set(visibleTabs.map((t) => t.group))).map(
-              (groupName) => (
-                <div key={groupName} className="space-y-1">
-                  <p className="px-2.5 text-[10px] font-mono font-bold uppercase tracking-widest text-slate-400">
-                    {groupName}
-                  </p>
-                  <div className="space-y-0.5">
-                    {visibleTabs
-                      .filter((t) => t.group === groupName)
-                      .map((tab) => {
-                        const Icon = tab.icon;
-                        const active = activeTab === tab.id;
-                        return (
-                          <button
-                            key={tab.id}
-                            type="button"
-                            onClick={() => {
-                              setActiveTab(tab.id);
-                              setSearch("");
-                              setStatusMsg(null);
-                            }}
-                            className={`w-full flex items-center gap-2.5 px-2.5 py-2 text-xs font-semibold text-left transition-colors cursor-pointer ${
-                              active
-                                ? "bg-slate-900 text-white"
-                                : "text-slate-700 hover:bg-slate-100"
-                            }`}
-                          >
-                            <Icon
-                              className={`w-3.5 h-3.5 shrink-0 ${
-                                active ? "text-amber-300" : "text-slate-500"
-                              }`}
-                            />
-                            <span className="truncate">{tab.label}</span>
-                          </button>
-                        );
-                      })}
-                  </div>
-                </div>
-              )
+              (groupName) => {
+                const sectionTabs = visibleTabs.filter(
+                  (t) => t.group === groupName
+                );
+                const firstTab = sectionTabs[0];
+                const Icon = firstTab.icon;
+                const activeGroup =
+                  visibleTabs.find((t) => t.id === activeTab)?.group ===
+                  groupName;
+                const displayName =
+                  groupName === "Start"
+                    ? "Overview"
+                    : groupName.replace(/^\d+\.\s*/, "");
+                return (
+                  <button
+                    key={groupName}
+                    type="button"
+                    onClick={() => {
+                      if (!activeGroup) {
+                        setActiveTab(firstTab.id);
+                        setSearch("");
+                        setStatusMsg(null);
+                      }
+                    }}
+                    className={`w-full flex items-center gap-2.5 px-3 py-2.5 text-sm font-semibold text-left transition-colors cursor-pointer ${
+                      activeGroup
+                        ? "bg-slate-900 text-white"
+                        : "text-slate-700 hover:bg-slate-100"
+                    }`}
+                  >
+                    <Icon
+                      className={`w-4 h-4 shrink-0 ${
+                        activeGroup ? "text-amber-300" : "text-slate-500"
+                      }`}
+                    />
+                    <span className="truncate">{displayName}</span>
+                  </button>
+                );
+              }
+            )}
+
+            {session?.role === "ADMIN" && (
+              <div className="pt-2 mt-2 border-t border-slate-200 space-y-1">
+                <Link
+                  href="/admin/students"
+                  className="w-full flex items-center justify-between gap-2 px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-amber-50 hover:text-amber-900 transition-colors"
+                >
+                  <span className="flex items-center gap-2.5 truncate">
+                    <Users className="w-4 h-4 shrink-0 text-amber-700" />
+                    Students
+                  </span>
+                  <ExternalLink className="w-3.5 h-3.5 opacity-50 shrink-0" />
+                </Link>
+                <Link
+                  href="/admin/rooms"
+                  className="w-full flex items-center justify-between gap-2 px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-amber-50 hover:text-amber-900 transition-colors"
+                >
+                  <span className="flex items-center gap-2.5 truncate">
+                    <CalendarDays className="w-4 h-4 shrink-0 text-amber-700" />
+                    Rooms
+                  </span>
+                  <ExternalLink className="w-3.5 h-3.5 opacity-50 shrink-0" />
+                </Link>
+              </div>
             )}
           </aside>
 
-          {/* Main Workspace Area */}
-          <div className="min-w-0 space-y-5">
+          {/* Main Workspace Area — Section Header + Horizontal Tabs Inside Section */}
+          <div className="min-w-0 space-y-4">
             {(() => {
               const currentMeta = visibleTabs.find((t) => t.id === activeTab);
               if (!currentMeta) return null;
+              const groupTabs = visibleTabs.filter(
+                (t) => t.group === currentMeta.group
+              );
+              const sectionTitle =
+                currentMeta.group === "Start"
+                  ? "Overview"
+                  : currentMeta.group.replace(/^\d+\.\s*/, "");
               return (
-                <div className="bg-white border border-slate-200 px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <div>
-                    <span className="font-mono text-[10px] uppercase tracking-widest text-amber-700 block">
-                      {currentMeta.group}
-                    </span>
-                    <h2 className="font-serif text-xl text-slate-900">
-                      {currentMeta.label}
-                    </h2>
+                <div className="bg-white border border-slate-200">
+                  <div className="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100">
+                    <div>
+                      <h2 className="font-serif text-xl text-slate-900">
+                        {sectionTitle}
+                      </h2>
+                      <p className="text-xs text-slate-500 mt-0.5">
+                        {currentMeta.description}
+                      </p>
+                    </div>
                   </div>
-                  <p className="text-xs text-slate-500 max-w-md">
-                    {currentMeta.description}
-                  </p>
+
+                  {groupTabs.length > 1 && (
+                    <div className="px-3 flex flex-wrap items-center gap-1 bg-slate-50/70">
+                      {groupTabs.map((t) => {
+                        const TIcon = t.icon;
+                        const active = t.id === activeTab;
+                        return (
+                          <button
+                            key={t.id}
+                            type="button"
+                            onClick={() => {
+                              setActiveTab(t.id);
+                              setSearch("");
+                              setStatusMsg(null);
+                            }}
+                            className={`inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors cursor-pointer ${
+                              active
+                                ? "border-amber-700 text-slate-900 bg-white"
+                                : "border-transparent text-slate-500 hover:text-slate-900 hover:bg-white/60"
+                            }`}
+                          >
+                            <TIcon
+                              className={`w-3.5 h-3.5 ${
+                                active ? "text-amber-700" : "text-slate-400"
+                              }`}
+                            />
+                            {t.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
               );
             })()}
@@ -1054,6 +1107,18 @@ export default function AdminPage() {
                     setSearch("");
                   }}
                   onNavigateCustom={(tab) => {
+                    if (tab === "students") {
+                      window.location.href = "/admin/students";
+                      return;
+                    }
+                    if (tab === "forms") {
+                      window.location.href = "/admin/students?tab=forms";
+                      return;
+                    }
+                    if (tab === "rooms") {
+                      window.location.href = "/admin/rooms";
+                      return;
+                    }
                     setActiveTab(tab);
                     setSearch("");
                   }}
@@ -1066,6 +1131,9 @@ export default function AdminPage() {
           ) : activeTab === "forms" ? (
             <AdminFormsPanel
               mode={session?.role === "FACULTY" ? "FACULTY" : "ADMIN"}
+              onViewSubmissions={() => {
+                window.location.href = "/admin/students?tab=submissions";
+              }}
             />
           ) : activeTab === "accounts" && session?.role === "ADMIN" ? (
             <AdminAccountsPanel />

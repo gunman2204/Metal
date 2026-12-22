@@ -1,7 +1,6 @@
 import { cache } from "react";
 import { revalidatePath } from "next/cache";
 import {
-  ApprovalStatus,
   FacilityCategory,
   ImpactArea,
   MediaCategory,
@@ -9,7 +8,6 @@ import {
   NewsType,
   PersonRole,
   ProgramLevel,
-  StudentProgram,
 } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { parseSocialLinks } from "@/lib/social-links";
@@ -231,49 +229,39 @@ export const getFacultyMemberBySlug = cache(async function getFacultyMemberBySlu
 });
 
 /**
- * Strictly returns ONLY approved, published Ph.D. Research Scholars.
- * UG, PG, 5-Year, and Dual Degree students are never exposed via public queries.
+ * Public Ph.D. Research Scholars shown on the department website.
+ * Strictly decoupled from the internal Student Management table (`Student`):
+ * public scholars are read solely from `FacultyMember` (role: SCHOLAR, isPublished: true)
+ * so website profiles and internal student records stay completely independent.
  */
-export async function getPublicScholars(options?: {
-  supervisorId?: string;
-}): Promise<PublicScholarItem[]> {
+export async function getPublicScholars(): Promise<PublicScholarItem[]> {
   return withBuildSafeDb(async () => {
-    const rows = await prisma.student.findMany({
+    const rows = await prisma.facultyMember.findMany({
       where: {
-        programType: StudentProgram.PHD_SCHOLAR,
-        approvalStatus: ApprovalStatus.APPROVED,
+        role: "SCHOLAR",
         isPublished: true,
-        ...(options?.supervisorId ? { supervisorId: options.supervisorId } : {}),
       },
       orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
       include: {
-        supervisor: { select: { id: true, name: true, slug: true } },
-        coSupervisor: { select: { id: true, name: true } },
+        researchInterests: { orderBy: { sortOrder: "asc" } },
       },
     });
 
     return rows.map((row) => ({
       id: row.id,
-      rollNumber: row.rollNumber,
+      rollNumber: row.slug,
       name: row.name,
       email: row.email,
       programType: "PHD_SCHOLAR",
-      batchYear: row.batchYear,
-      academicStatus: row.academicStatus,
-      fellowshipType: row.fellowshipType ?? undefined,
-      researchTopic: row.researchTopic ?? undefined,
-      thesisTitle: row.thesisTitle ?? undefined,
-      bio: row.bio ?? undefined,
-      skillsOrInterests: row.skillsOrInterests ?? [],
+      batchYear: String(row.createdAt.getFullYear()),
+      academicStatus: "ACTIVE",
+      researchTopic: row.researchInterests[0]?.topic ?? undefined,
+      bio: row.designation ?? undefined,
+      skillsOrInterests: row.researchInterests.map((r) => r.topic),
       image: row.image,
       posterImage: row.posterImage ?? undefined,
       linkedinId: row.linkedinId ?? undefined,
       socialLinks: parseSocialLinks(row.socialLinks, row.linkedinId),
-      supervisorId: row.supervisor?.id ?? undefined,
-      supervisorName: row.supervisor?.name ?? undefined,
-      supervisorSlug: row.supervisor?.slug ?? undefined,
-      coSupervisorId: row.coSupervisor?.id ?? undefined,
-      coSupervisorName: row.coSupervisor?.name ?? undefined,
     }));
   }, []);
 }
@@ -282,16 +270,14 @@ export const getPublicScholarById = cache(async function getPublicScholarById(
   id: string
 ): Promise<PublicScholarItem | null> {
   return withBuildSafeDb(async () => {
-    const row = await prisma.student.findFirst({
+    const row = await prisma.facultyMember.findFirst({
       where: {
-        id,
-        programType: StudentProgram.PHD_SCHOLAR,
-        approvalStatus: ApprovalStatus.APPROVED,
+        OR: [{ id }, { slug: id }],
+        role: "SCHOLAR",
         isPublished: true,
       },
       include: {
-        supervisor: { select: { id: true, name: true, slug: true } },
-        coSupervisor: { select: { id: true, name: true } },
+        researchInterests: { orderBy: { sortOrder: "asc" } },
       },
     });
 
@@ -299,26 +285,19 @@ export const getPublicScholarById = cache(async function getPublicScholarById(
 
     return {
       id: row.id,
-      rollNumber: row.rollNumber,
+      rollNumber: row.slug,
       name: row.name,
       email: row.email,
       programType: "PHD_SCHOLAR",
-      batchYear: row.batchYear,
-      academicStatus: row.academicStatus,
-      fellowshipType: row.fellowshipType ?? undefined,
-      researchTopic: row.researchTopic ?? undefined,
-      thesisTitle: row.thesisTitle ?? undefined,
-      bio: row.bio ?? undefined,
-      skillsOrInterests: row.skillsOrInterests ?? [],
+      batchYear: String(row.createdAt.getFullYear()),
+      academicStatus: "ACTIVE",
+      researchTopic: row.researchInterests[0]?.topic ?? undefined,
+      bio: row.designation ?? undefined,
+      skillsOrInterests: row.researchInterests.map((r) => r.topic),
       image: row.image,
       posterImage: row.posterImage ?? undefined,
       linkedinId: row.linkedinId ?? undefined,
       socialLinks: parseSocialLinks(row.socialLinks, row.linkedinId),
-      supervisorId: row.supervisor?.id ?? undefined,
-      supervisorName: row.supervisor?.name ?? undefined,
-      supervisorSlug: row.supervisor?.slug ?? undefined,
-      coSupervisorId: row.coSupervisor?.id ?? undefined,
-      coSupervisorName: row.coSupervisor?.name ?? undefined,
     };
   }, null);
 });
